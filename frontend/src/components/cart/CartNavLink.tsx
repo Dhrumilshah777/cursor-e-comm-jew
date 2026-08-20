@@ -13,7 +13,7 @@ export default function CartNavLink({ onNavigate }: { onNavigate?: () => void })
   return (
     <Link href="/cart" className={linkClass} onClick={onNavigate}>
       <IoBagHandleOutline className="text-base leading-none" aria-hidden="true" />
-      <span className="hidden min-[400px]:inline">Bag</span>
+      <span className="hidden min-[400px]:inline">Cart</span>
       {itemCount > 0 ? (
         <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 text-[9px] font-normal text-white">
           {itemCount > 99 ? "99+" : itemCount}
