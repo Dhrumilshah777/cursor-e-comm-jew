@@ -172,7 +172,7 @@ export default function Navbar() {
                   className="text-base leading-none sm:text-[inherit]"
                   aria-hidden="true"
                 />
-                <span className="hidden min-[400px]:inline">SEARCH</span>
+                <span className="hidden md:inline">SEARCH</span>
               </button>
               <span
                 className="h-7 w-px shrink-0 bg-zinc-300"
@@ -193,7 +193,7 @@ export default function Navbar() {
                   className="text-base leading-none sm:text-[inherit]"
                   aria-hidden="true"
                 />
-                <span className="hidden min-[400px]:inline">
+                <span className="hidden md:inline">
                   {customer ? "ACCOUNT" : "LOGIN"}
                 </span>
               </button>
