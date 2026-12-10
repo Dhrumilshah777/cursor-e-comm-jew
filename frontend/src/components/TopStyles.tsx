@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Great_Vibes, Jost } from "next/font/google";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import WishlistButton from "@/components/wishlist/WishlistButton";
 const jost = Jost({
   subsets: ["latin"],
@@ -24,6 +25,24 @@ export type TopStyleProduct = {
   alt: string;
   price: string;
   metal: string;
+  category?: string;
+};
+
+const TOP_STYLE_TABS = [
+  "All",
+  "Rings",
+  "Earrings",
+  "Necklaces",
+  "Studs",
+] as const;
+
+type TopStyleTab = (typeof TOP_STYLE_TABS)[number];
+
+const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
+  Rings: ["ring", "rings"],
+  Earrings: ["earring", "earrings"],
+  Necklaces: ["necklace", "necklaces", "chain", "chains", "pendant"],
+  Studs: ["stud", "studs"],
 };
 
 const products: TopStyleProduct[] = [
@@ -71,14 +90,17 @@ const products: TopStyleProduct[] = [
 
 function ProductCard({ product }: { product: TopStyleProduct }) {
   return (
-    <Link href={product.href} className="group flex w-full flex-col gap-3">
+    <Link
+      href={product.href}
+      className="group flex w-[42%] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[24.5%]"
+    >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
           src={product.image}
           alt={product.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 1024px) 50vw, 22vw"
+          sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 25vw"
         />
         <WishlistButton
           productId={product.id}
@@ -107,6 +129,33 @@ export default function TopStyles({
   items?: TopStyleProduct[];
   brandName?: string;
 }) {
+  const [activeTab, setActiveTab] = useState<TopStyleTab>("All");
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const filteredItems = useMemo(() => {
+    if (activeTab === "All") return items;
+    const keywords = TAB_KEYWORDS[activeTab];
+    return items.filter((item) => {
+      const haystack = `${item.category ?? ""} ${item.name} ${item.href}`.toLowerCase();
+      return keywords.some((kw) => haystack.includes(kw));
+    });
+  }, [activeTab, items]);
+
+  const handleTabChange = (tab: TopStyleTab) => {
+    setActiveTab(tab);
+    scrollContainerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  };
+
+  const scrollByCards = (direction: "left" | "right") => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const distance = Math.max(container.clientWidth * 0.75, 280);
+    container.scrollBy({
+      left: direction === "left" ? -distance : distance,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <section
       className={`${jost.className} w-full bg-white px-0 py-10 sm:py-14 md:py-20 lg:px-8 lg:py-24`}
@@ -125,12 +174,69 @@ export default function TopStyles({
           >
             Top Styles
           </h2>
+
+          <div
+            role="tablist"
+            aria-label="Filter top styles by category"
+            className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3"
+          >
+            {TOP_STYLE_TABS.map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleTabChange(tab)}
+                  className={`cursor-pointer rounded-none border px-5 py-2 text-xs font-normal tracking-wide transition-colors sm:px-6 sm:text-sm ${
+                    isActive
+                      ? "border-stone-300 bg-[#ece3e0] text-zinc-900"
+                      : "border-zinc-200 bg-white text-zinc-800 hover:border-stone-300 hover:bg-[#ece3e0]/60"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 px-4 sm:mt-12 sm:gap-x-4 sm:gap-y-10 md:mt-14 lg:mt-16 lg:grid-cols-4 lg:gap-x-5 lg:px-0">
-          {items.slice(0, 4).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        <div className="relative mt-8 sm:mt-10 md:mt-12">
+          {filteredItems.length > 0 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => scrollByCards("left")}
+                aria-label="Scroll top styles left"
+                className="absolute top-1/3 left-2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-800 shadow-sm backdrop-blur-sm transition hover:bg-white md:flex"
+              >
+                <IoChevronBackOutline className="text-base" aria-hidden="true" />
+              </button>
+
+              <div
+                ref={scrollContainerRef}
+                className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 sm:scroll-px-6 sm:gap-4 sm:px-6 lg:scroll-px-0 lg:gap-5 lg:px-0"
+              >
+                {filteredItems.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollByCards("right")}
+                aria-label="Scroll top styles right"
+                className="absolute top-1/3 right-2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-800 shadow-sm backdrop-blur-sm transition hover:bg-white md:flex"
+              >
+                <IoChevronForwardOutline className="text-base" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <p className="px-4 py-8 text-center text-sm font-light tracking-wide text-zinc-500">
+              No styles available in {activeTab} yet.
+            </p>
+          )}
         </div>
       </div>
     </section>
