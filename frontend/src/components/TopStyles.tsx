@@ -178,7 +178,7 @@ export default function TopStyles({
           <div
             role="tablist"
             aria-label="Filter top styles by category"
-            className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-8 sm:gap-3"
+            className="mx-auto mt-6 flex w-fit max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:mt-8 sm:gap-3"
           >
             {TOP_STYLE_TABS.map((tab) => {
               const isActive = activeTab === tab;
@@ -189,7 +189,7 @@ export default function TopStyles({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleTabChange(tab)}
-                  className={`cursor-pointer rounded-none border px-5 py-2 text-xs font-normal tracking-wide transition-colors sm:px-6 sm:text-sm ${
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-none border px-2.5 py-1.5 text-xs font-normal tracking-wide transition-colors min-[400px]:px-3.5 sm:px-6 sm:py-2 sm:text-sm ${
                     isActive
                       ? "border-stone-300 bg-[#ece3e0] text-zinc-900"
                       : "border-zinc-200 bg-white text-zinc-800 hover:border-stone-300 hover:bg-[#ece3e0]/60"
