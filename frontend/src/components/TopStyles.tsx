@@ -92,7 +92,7 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
   return (
     <Link
       href={product.href}
-      className="group flex w-[42%] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[24.5%]"
+      className="group flex w-[calc(50%-6px)] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[24.5%]"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
@@ -100,7 +100,7 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
           alt={product.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 25vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 28vw, 25vw"
         />
         <WishlistButton
           productId={product.id}
