@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Great_Vibes, Jost } from "next/font/google";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import WishlistButton from "@/components/wishlist/WishlistButton";
 const jost = Jost({
@@ -130,6 +130,7 @@ export default function TopStyles({
   brandName?: string;
 }) {
   const [activeTab, setActiveTab] = useState<TopStyleTab>("All");
+  const [isPaused, setIsPaused] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(() => {
@@ -155,6 +156,30 @@ export default function TopStyles({
       behavior: "smooth",
     });
   };
+
+  useEffect(() => {
+    if (isPaused || filteredItems.length <= 1) return;
+    const timer = window.setInterval(() => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      if (container.scrollWidth <= container.clientWidth + 4) return;
+
+      const atEnd =
+        container.scrollLeft + container.clientWidth >= container.scrollWidth - 8;
+      if (atEnd) {
+        container.scrollTo({ left: 0, behavior: "smooth" });
+        return;
+      }
+
+      const firstCard = container.firstElementChild as HTMLElement | null;
+      const step = firstCard
+        ? firstCard.offsetWidth + 16
+        : Math.max(container.clientWidth * 0.5, 240);
+      container.scrollBy({ left: step, behavior: "smooth" });
+    }, 4000);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, filteredItems.length, activeTab]);
 
   return (
     <section
@@ -202,7 +227,13 @@ export default function TopStyles({
           </div>
         </div>
 
-        <div className="relative mt-8 sm:mt-10 md:mt-12">
+        <div
+          className="relative mt-8 sm:mt-10 md:mt-12"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+        >
           {filteredItems.length > 0 ? (
             <>
               <button
