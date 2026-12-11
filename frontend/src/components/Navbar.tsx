@@ -235,7 +235,7 @@ export default function Navbar() {
         aria-label="Mobile"
         aria-hidden={!menuOpen}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-end border-b border-zinc-100 bg-white px-4 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-start border-b border-zinc-100 bg-white px-4 py-3">
           <button
             type="button"
             onClick={closeMenu}

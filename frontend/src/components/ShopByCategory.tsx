@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Jost } from "next/font/google";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -65,13 +68,21 @@ const categories: CategoryItem[] = [
       "https://i.pinimg.com/736x/49/7f/69/497f699de95ec3c83a814eeb1be0ecee.jpg",
     alt: "Gold mangalsutra necklace",
   },
+  {
+    id: "studs",
+    name: "Studs",
+    href: "/collections/earrings",
+    image:
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/new-pen-dol.png",
+    alt: "Gold stud earrings",
+  },
 ];
 
 function CategoryCard({ category }: { category: CategoryItem }) {
   return (
     <Link
       href={category.href}
-      className={`group relative block w-full lg:flex lg:flex-col lg:items-center lg:gap-8${category.id === "mangalsutra" ? " lg:mt-10" : ""}`}
+      className="group relative block w-full lg:flex lg:flex-col lg:items-center lg:gap-8"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-200 lg:aspect-square lg:max-w-none">
         <Image
@@ -96,12 +107,125 @@ function CategoryCard({ category }: { category: CategoryItem }) {
   );
 }
 
-function CategoryGrid({ items }: { items: CategoryItem[] }) {
+const CATEGORIES_PER_SLIDE = 4;
+const DESKTOP_BREAKPOINT = 1024;
+
+function chunkItems(items: CategoryItem[], size: number) {
+  const chunks: CategoryItem[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
+function DesktopCategoryGrid({ items }: { items: CategoryItem[] }) {
   return (
-    <div className="grid w-full grid-cols-2 gap-2.5 lg:grid-cols-5 lg:justify-items-center lg:gap-x-3 lg:gap-y-0 xl:gap-x-4">
+    <div className="hidden w-full grid-cols-4 justify-items-center gap-x-3 gap-y-10 lg:grid xl:gap-x-4">
       {items.map((category) => (
         <CategoryCard key={category.id} category={category} />
       ))}
+    </div>
+  );
+}
+
+function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
+  const slides = chunkItems(items, CATEGORIES_PER_SLIDE);
+  const maxIndex = Math.max(0, slides.length - 1);
+  const [index, setIndex] = useState(0);
+  const [stepPx, setStepPx] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setIndex((i) => Math.min(i, maxIndex));
+  }, [maxIndex]);
+
+  useEffect(() => {
+    const measure = () => {
+      const first = trackRef.current?.firstElementChild as HTMLElement | undefined;
+      if (!first) return;
+      setStepPx(first.offsetWidth);
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [slides.length]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= DESKTOP_BREAKPOINT) setIndex(0);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const goPrev = useCallback(() => {
+    setIndex((i) => Math.max(0, i - 1));
+  }, []);
+
+  const goNext = useCallback(() => {
+    setIndex((i) => Math.min(maxIndex, i + 1));
+  }, [maxIndex]);
+
+  const showNav = maxIndex > 0;
+
+  return (
+    <div className="lg:hidden">
+      <div
+        className="overflow-hidden"
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+          const delta = touchStartXRef.current - endX;
+          touchStartXRef.current = null;
+          if (delta > 40) goNext();
+          else if (delta < -40) goPrev();
+        }}
+      >
+        <div
+          ref={trackRef}
+          className="flex transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${index * stepPx}px)` }}
+        >
+          {slides.map((slideItems, slideIndex) => (
+            <div
+              key={`category-slide-${slideIndex}`}
+              className="grid w-full shrink-0 grid-cols-2 gap-2.5"
+            >
+              {slideItems.map((category) => (
+                <CategoryCard key={category.id} category={category} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {showNav && (
+        <div className="mt-6 flex items-center justify-center gap-6">
+          <button
+            type="button"
+            onClick={goPrev}
+            disabled={index === 0}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
+            aria-label="Previous categories"
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            disabled={index >= maxIndex}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
+            aria-label="Next categories"
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -130,7 +254,8 @@ export default function ShopByCategory({
         </div>
 
         <div className="mt-8 px-4 sm:mt-12 md:mt-14 lg:mt-16 lg:px-0">
-          <CategoryGrid items={items} />
+          <MobileCategorySlider items={items} />
+          <DesktopCategoryGrid items={items} />
         </div>
       </div>
     </section>

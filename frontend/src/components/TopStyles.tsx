@@ -92,7 +92,7 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
   return (
     <Link
       href={product.href}
-      className="group flex w-[calc(50%-6px)] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[24.5%]"
+      className="group flex w-[calc(50%-6px)] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[calc((100%-60px)/4)]"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
