@@ -227,7 +227,7 @@ export default function Navbar() {
 
       <nav
         id="mobile-nav-menu"
-        className={`fixed inset-y-0 left-0 z-[65] w-[min(20rem,88vw)] overflow-y-auto border-r border-zinc-200 bg-white shadow-xl transition-transform duration-300 ease-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-[65] w-[min(20rem,88vw)] overflow-y-auto border-r border-zinc-200 bg-white pt-4 shadow-xl transition-transform duration-300 ease-out sm:pt-5 lg:hidden ${
           menuOpen
             ? "translate-x-0"
             : "-translate-x-full pointer-events-none"
@@ -235,7 +235,7 @@ export default function Navbar() {
         aria-label="Mobile"
         aria-hidden={!menuOpen}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-start border-b border-zinc-100 bg-white px-4 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-start border-b border-zinc-100 bg-white px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={closeMenu}
