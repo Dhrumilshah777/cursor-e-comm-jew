@@ -6,7 +6,6 @@ import PromoBanner from "@/components/PromoBanner";
 import PromoVideo from "@/components/PromoVideo";
 import ShopByCategory from "@/components/ShopByCategory";
 import TopStyles, { type TopStyleProduct } from "@/components/TopStyles";
-import ShopByCollection from "@/components/ShopByCollection";
 import ShopByRecipient from "@/components/ShopByRecipient";
 import { fetchHomepage } from "@/lib/homepageApi";
 
@@ -81,7 +80,6 @@ export default async function Home() {
       <TopStyles items={topStyleItems} />
       <PromoBanner />
       <ShopByRecipient />
-      <ShopByCollection />
       <NewArrivals items={newArrivalItems} />
       <PromoVideo />
       <AudienceCollections />
