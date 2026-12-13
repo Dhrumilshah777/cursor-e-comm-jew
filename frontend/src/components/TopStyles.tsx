@@ -50,7 +50,7 @@ const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
 };
 
 const FIRST_TOP_STYLE_IMAGE =
-  "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20gold%20pendant%20set-new.png";
+  "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20pendant.png";
 
 const products: TopStyleProduct[] = [
   {
