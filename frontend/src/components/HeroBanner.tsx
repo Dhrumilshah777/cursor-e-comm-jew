@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Jost } from "next/font/google";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -11,15 +11,34 @@ const jost = Jost({
   display: "swap",
 });
 
-const slides = [
+type HeroSlide = {
+  id: string;
+  image: string;
+  mobileImage?: string;
+  alt: string;
+  eyebrow?: string;
+  title: ReactNode;
+  compactTitle?: boolean;
+  subtitle: string;
+  ctaLabel?: string;
+  collectionHref: string;
+  darkText?: boolean;
+  editorialPromo?: boolean;
+};
+
+const slides: HeroSlide[] = [
   {
     id: "slide-1",
     image:
-      "https://i.pinimg.com/1200x/c0/42/c4/c042c4a5ef67184bb6cd2d59110af506.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/no%20face%20desktop%20banner.png",
     alt: "Featured jewelry",
-    title: "Luxury Jewellery Without Paying For Diamonds",
-    subtitle: "",
+    eyebrow: "A LITTLE SOMETHING\nFOR YOU",
+    title: "10% OFF",
+    subtitle: "ON YOUR FIRST PURCHASE",
+    ctaLabel: "View collection",
     collectionHref: "/collections",
+    darkText: true,
+    editorialPromo: true,
   },
   {
     id: "slide-2",
@@ -30,7 +49,7 @@ const slides = [
     subtitle: "",
     collectionHref: "/new-arrivals",
   },
-] as const;
+];
 
 const INTERVAL_MS = 6500;
 
@@ -81,14 +100,35 @@ export default function HeroBanner() {
                 }`}
                 aria-hidden={!active}
               >
-                <Image
-                  src={slide.image}
-                  alt={slide.alt}
-                  fill
-                  className="object-cover"
-                  sizes="100vw"
-                  priority={i === 0}
-                />
+                {slide.mobileImage ? (
+                  <>
+                    <Image
+                      src={slide.mobileImage}
+                      alt={slide.alt}
+                      fill
+                      className="object-cover md:hidden"
+                      sizes="100vw"
+                      priority={i === 0}
+                    />
+                    <Image
+                      src={slide.image}
+                      alt={slide.alt}
+                      fill
+                      className="hidden object-cover md:block"
+                      sizes="100vw"
+                      priority={i === 0}
+                    />
+                  </>
+                ) : (
+                  <Image
+                    src={slide.image}
+                    alt={slide.alt}
+                    fill
+                    className="object-cover"
+                    sizes="100vw"
+                    priority={i === 0}
+                  />
+                )}
               </div>
             );
           })}
@@ -97,24 +137,89 @@ export default function HeroBanner() {
             className="pointer-events-none absolute inset-0 z-20 flex flex-col items-start justify-end px-8 pb-28 text-left md:justify-center md:pb-0 md:pl-12 lg:pl-20"
             aria-live="polite"
           >
-            <div className="pointer-events-auto max-w-lg">
-              <h2 className="max-w-xl text-3xl font-light leading-tight tracking-wide text-white sm:text-4xl md:max-w-2xl md:text-5xl lg:text-6xl">
-                {current.title}
-              </h2>
-              {current.subtitle ? (
-                <p className="mt-4 text-[11px] font-light uppercase tracking-[0.28em] text-white sm:text-xs">
-                  {current.subtitle}
+            {current.editorialPromo ? (
+              <div className="pointer-events-auto max-w-xs sm:max-w-sm">
+                <p className="whitespace-pre-line text-lg font-light uppercase leading-snug tracking-[0.22em] text-zinc-950 sm:text-xl md:text-2xl">
+                  {current.eyebrow}
                 </p>
-              ) : null}
-              <div className="mt-7 flex flex-row flex-wrap items-center gap-3 sm:gap-4">
-                <Link
-                  href={current.collectionHref}
-                  className={`${btnBase} border border-white text-white hover:bg-white/10`}
+
+                <div
+                  className="my-3.5 flex w-28 items-center gap-2 sm:my-4 sm:w-36"
+                  aria-hidden="true"
                 >
-                  View collection
-                </Link>
+                  <span className="h-px flex-1 bg-zinc-900/70" />
+                  <span className="text-[11px] leading-none text-zinc-950">
+                    ◇
+                  </span>
+                  <span className="h-px flex-1 bg-zinc-900/70" />
+                </div>
+
+                <h2 className="text-3xl font-light leading-tight tracking-wide text-zinc-950 sm:text-4xl md:text-5xl lg:text-6xl">
+                  {current.title}
+                </h2>
+
+                {current.subtitle ? (
+                  <p className="mt-2 text-xs font-light uppercase tracking-[0.2em] text-zinc-900 sm:text-sm">
+                    {current.subtitle}
+                  </p>
+                ) : null}
+
+                <div className="mt-7">
+                  <Link
+                    href={current.collectionHref}
+                    className={`${btnBase} rounded-none border border-zinc-950 text-zinc-950 hover:bg-zinc-950/10`}
+                  >
+                    {current.ctaLabel ?? "View collection"}
+                  </Link>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div
+                className={`pointer-events-auto ${
+                  current.compactTitle ? "max-w-2xl" : "max-w-lg"
+                }`}
+              >
+                {current.eyebrow ? (
+                  <p
+                    className={`mb-2 text-[11px] font-light uppercase tracking-[0.28em] sm:text-xs ${
+                      current.darkText ? "text-zinc-900" : "text-white/90"
+                    }`}
+                  >
+                    {current.eyebrow}
+                  </p>
+                ) : null}
+                <h2
+                  className={`font-light tracking-wide ${
+                    current.compactTitle
+                      ? "max-w-2xl text-base leading-snug min-[420px]:text-lg sm:text-2xl md:text-3xl lg:text-4xl"
+                      : "max-w-xl text-3xl leading-tight sm:text-4xl md:max-w-2xl md:text-5xl lg:text-6xl"
+                  } ${current.darkText ? "text-zinc-950" : "text-white"}`}
+                >
+                  {current.title}
+                </h2>
+                {current.subtitle ? (
+                  <p
+                    className={`mt-4 text-[11px] font-light uppercase tracking-[0.28em] sm:text-xs ${
+                      current.darkText ? "text-zinc-900" : "text-white"
+                    }`}
+                  >
+                    {current.subtitle}
+                  </p>
+                ) : null}
+                <div className="mt-7 flex flex-row flex-wrap items-center gap-3 sm:gap-4">
+                  <Link
+                    href={current.collectionHref}
+                    className={`${btnBase} border ${
+                      current.darkText
+                        ? "border-zinc-950 text-zinc-950 hover:bg-zinc-950/10"
+                        : "border-white text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {current.ctaLabel ?? "View collection"}
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pointer-events-none absolute inset-0 z-30">
