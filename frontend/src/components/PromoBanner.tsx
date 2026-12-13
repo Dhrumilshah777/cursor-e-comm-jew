@@ -23,7 +23,7 @@ export default function PromoBanner({
   href = "/collections",
   image = "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Peak%20Detailing%20Poster-Desktop.png",
   mobileImage = "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Peak%20Detailing%20Poster-Mobile.png",
-  alt = "The Art of Peak Detailing â€” intricate gold and diamond jewelry",
+  alt = "The Art of Peak Detailing — intricate gold and diamond jewelry",
 }: {
   href?: string;
   image?: string;
@@ -82,7 +82,7 @@ export default function PromoBanner({
               >
                 <span className="h-px flex-1 bg-[#2b1f1a]/45" />
                 <span className="text-[9px] leading-none text-[#2b1f1a]/80">
-                  âœ¦
+                  ✦
                 </span>
                 <span className="h-px flex-1 bg-[#2b1f1a]/45" />
               </div>

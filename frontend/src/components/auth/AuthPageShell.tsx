@@ -34,7 +34,7 @@ export default function AuthPageShell({
 
         <p className="mt-6 text-center text-xs font-light text-zinc-500">
           <Link href="/" className="hover:text-zinc-800">
-            â† Continue shopping
+            ← Continue shopping
           </Link>
         </p>
       </div>

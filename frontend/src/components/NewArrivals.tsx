@@ -33,7 +33,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/736x/57/21/fc/5721fc3ccfc5381ff09c753bc11692d1.jpg",
     alt: "Pearl drop earrings",
-    price: "â‚¹4,850",
+    price: "₹4,850",
     metal: "Yellow Gold",
   },
   {
@@ -43,7 +43,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/1200x/76/a4/5a/76a45a09a561e900917c4ee660f27e45.jpg",
     alt: "Gold chain necklace",
-    price: "â‚¹6,200",
+    price: "₹6,200",
     metal: "Rose Gold",
   },
   {
@@ -53,7 +53,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/1200x/47/17/32/4717327a9027cc7f683ae86644b18905.jpg",
     alt: "Layered bracelet set",
-    price: "â‚¹3,450",
+    price: "₹3,450",
     metal: "White Gold",
   },
   {
@@ -63,7 +63,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/736x/bb/94/5f/bb945fbfb6d5a5c16647ad1f97b03ac5.jpg",
     alt: "Solitaire diamond ring",
-    price: "â‚¹12,900",
+    price: "₹12,900",
     metal: "Yellow Gold",
   },
   {
@@ -73,7 +73,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/736x/91/7b/6b/917b6b5f464c44229dcc2bbfa2a954d7.jpg",
     alt: "Diamond pendant necklace",
-    price: "â‚¹8,750",
+    price: "₹8,750",
     metal: "Rose Gold",
   },
   {
@@ -83,7 +83,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/736x/49/7f/69/497f699de95ec3c83a814eeb1be0ecee.jpg",
     alt: "Gold mangalsutra necklace",
-    price: "â‚¹9,400",
+    price: "₹9,400",
     metal: "White Gold",
   },
   {
@@ -93,7 +93,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/1200x/89/46/14/8946149ece712e63fd4cd89e3d051dbc.jpg",
     alt: "Classic gold hoop earrings",
-    price: "â‚¹5,100",
+    price: "₹5,100",
     metal: "Yellow Gold",
   },
   {
@@ -103,7 +103,7 @@ const products: ProductItem[] = [
     image:
       "https://i.pinimg.com/736x/83/25/35/832535b7d7324df0308d6e62ff04df67.jpg",
     alt: "Gold charm anklet",
-    price: "â‚¹2,980",
+    price: "₹2,980",
     metal: "Rose Gold",
   },
 ];
@@ -233,7 +233,7 @@ function MobileProductSlider({ items }: { items: ProductItem[] }) {
             className="flex h-9 w-9 items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Previous products"
           >
-            <span aria-hidden="true">â€¹</span>
+            <span aria-hidden="true">‹</span>
           </button>
           <button
             type="button"
@@ -242,7 +242,7 @@ function MobileProductSlider({ items }: { items: ProductItem[] }) {
             className="flex h-9 w-9 items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Next products"
           >
-            <span aria-hidden="true">â€º</span>
+            <span aria-hidden="true">›</span>
           </button>
         </div>
       )}

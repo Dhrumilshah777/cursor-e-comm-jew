@@ -85,13 +85,13 @@ export default function AdminLoginPage() {
           disabled={loading}
           className="w-full cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-3 text-[11px] font-light uppercase tracking-[0.18em] text-white transition hover:bg-zinc-800 disabled:opacity-60"
         >
-          {loading ? "Signing inâ€¦" : "Sign in"}
+          {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
       <p className="mt-6 text-center text-xs font-light text-zinc-500">
         <Link href="/" className="hover:text-zinc-800">
-          â† Back to store
+          ← Back to store
         </Link>
       </p>
     </div>

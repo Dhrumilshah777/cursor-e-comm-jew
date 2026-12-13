@@ -49,7 +49,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className={`${jost.className} flex min-h-[50vh] items-center justify-center bg-[#faf8f5]`}>
-        <p className="text-sm font-light text-zinc-500">Loading adminâ€¦</p>
+        <p className="text-sm font-light text-zinc-500">Loading admin…</p>
       </div>
     );
   }

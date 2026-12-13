@@ -220,7 +220,7 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
 
             {query.trim().length < 2 ? (
               loadingRandom ? (
-                <p className="mt-4 text-sm font-light text-zinc-500">Loadingâ€¦</p>
+                <p className="mt-4 text-sm font-light text-zinc-500">Loading…</p>
               ) : randomProducts.length > 0 ? (
                 <ul className="mt-4 space-y-3">
                   {randomProducts.map((product) => (
@@ -257,7 +257,7 @@ export default function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                 </p>
               )
             ) : loading ? (
-              <p className="mt-4 text-sm font-light text-zinc-500">Searchingâ€¦</p>
+              <p className="mt-4 text-sm font-light text-zinc-500">Searching…</p>
             ) : suggestions.length > 0 ? (
               <ul className="mt-4 space-y-3">
                 {suggestions.map((product) => (

@@ -50,7 +50,7 @@ const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
 };
 
 const TOP_STYLE_IMAGE_OVERRIDES: Record<number, string> = {
-  0: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20pendant.png",
+  0: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20Pendant-Top%20Styles.png",
   1: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Fancy-Ring-Top-Styles.png",
 };
 
@@ -61,7 +61,7 @@ const products: TopStyleProduct[] = [
     href: "/products/pearl-drop-earrings",
     image: TOP_STYLE_IMAGE_OVERRIDES[0],
     alt: "Pearl drop earrings",
-    price: "â‚¹4,850",
+    price: "₹4,850",
     metal: "Yellow Gold",
   },
   {
@@ -70,7 +70,7 @@ const products: TopStyleProduct[] = [
     href: "/products/gold-chain-necklace",
     image: TOP_STYLE_IMAGE_OVERRIDES[1],
     alt: "Gold chain necklace",
-    price: "â‚¹6,200",
+    price: "₹6,200",
     metal: "Rose Gold",
   },
   {
@@ -80,7 +80,7 @@ const products: TopStyleProduct[] = [
     image:
       "https://i.pinimg.com/1200x/47/17/32/4717327a9027cc7f683ae86644b18905.jpg",
     alt: "Layered bracelet set",
-    price: "â‚¹3,450",
+    price: "₹3,450",
     metal: "White Gold",
   },
   {
@@ -90,7 +90,7 @@ const products: TopStyleProduct[] = [
     image:
       "https://i.pinimg.com/736x/bb/94/5f/bb945fbfb6d5a5c16647ad1f97b03ac5.jpg",
     alt: "Solitaire diamond ring",
-    price: "â‚¹12,900",
+    price: "₹12,900",
     metal: "Yellow Gold",
   },
 ];

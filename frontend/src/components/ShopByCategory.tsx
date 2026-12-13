@@ -234,7 +234,7 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
             className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Previous categories"
           >
-            <span aria-hidden="true">â€¹</span>
+            <span aria-hidden="true">‹</span>
           </button>
           <button
             type="button"
@@ -243,7 +243,7 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
             className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Next categories"
           >
-            <span aria-hidden="true">â€º</span>
+            <span aria-hidden="true">›</span>
           </button>
         </div>
       )}
