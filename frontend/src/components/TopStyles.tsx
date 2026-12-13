@@ -49,15 +49,17 @@ const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
   Studs: ["stud", "studs"],
 };
 
-const FIRST_TOP_STYLE_IMAGE =
-  "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20pendant.png";
+const TOP_STYLE_IMAGE_OVERRIDES: Record<number, string> = {
+  0: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20pendant.png",
+  1: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Fancy-Ring-Top-Styles.png",
+};
 
 const products: TopStyleProduct[] = [
   {
     id: "top-style-1",
     name: "Pearl Drop Earrings",
     href: "/products/pearl-drop-earrings",
-    image: FIRST_TOP_STYLE_IMAGE,
+    image: TOP_STYLE_IMAGE_OVERRIDES[0],
     alt: "Pearl drop earrings",
     price: "₹4,850",
     metal: "Yellow Gold",
@@ -66,8 +68,7 @@ const products: TopStyleProduct[] = [
     id: "top-style-2",
     name: "Gold Chain Necklace",
     href: "/products/gold-chain-necklace",
-    image:
-      "https://i.pinimg.com/1200x/76/a4/5a/76a45a09a561e900917c4ee660f27e45.jpg",
+    image: TOP_STYLE_IMAGE_OVERRIDES[1],
     alt: "Gold chain necklace",
     price: "₹6,200",
     metal: "Rose Gold",
@@ -143,9 +144,10 @@ export default function TopStyles({
 
   const normalizedItems = useMemo(
     () =>
-      items.map((item, index) =>
-        index === 0 ? { ...item, image: FIRST_TOP_STYLE_IMAGE } : item,
-      ),
+      items.map((item, index) => {
+        const overrideImage = TOP_STYLE_IMAGE_OVERRIDES[index];
+        return overrideImage ? { ...item, image: overrideImage } : item;
+      }),
     [items],
   );
 
