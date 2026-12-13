@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import AddToBagButton from "@/components/cart/AddToBagButton";
 import ProductViewTracker from "@/components/analytics/ProductViewTracker";
 import ProductDetailActions from "@/components/ProductDetailActions";

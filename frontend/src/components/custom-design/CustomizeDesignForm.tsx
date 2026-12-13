@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useEffect, useRef, useState } from "react";
 import {
   clearCustomDesignUpload,
@@ -41,11 +41,11 @@ const stoneTypes = [
 ] as const;
 
 const budgetRanges = [
-  "Under ₹20,000",
-  "₹20,000 - ₹40,000",
-  "₹40,000 - ₹75,000",
-  "₹75,000 - ₹1,50,000",
-  "Above ₹1,50,000",
+  "Under â‚¹20,000",
+  "â‚¹20,000 - â‚¹40,000",
+  "â‚¹40,000 - â‚¹75,000",
+  "â‚¹75,000 - â‚¹1,50,000",
+  "Above â‚¹1,50,000",
 ] as const;
 
 type FormState = {
@@ -63,7 +63,7 @@ const defaultForm: FormState = {
   metal: "18KT Gold",
   goldColour: "Yellow Gold",
   stoneType: "Premium CZ",
-  budget: "₹20,000 - ₹40,000",
+  budget: "â‚¹20,000 - â‚¹40,000",
   needByDate: "",
   notes: "",
 };
@@ -150,7 +150,7 @@ export default function CustomizeDesignForm() {
                   className="shrink-0 text-zinc-400 transition hover:text-zinc-700"
                   aria-label="Remove uploaded design"
                 >
-                  ×
+                  Ã—
                 </button>
               </div>
               <button

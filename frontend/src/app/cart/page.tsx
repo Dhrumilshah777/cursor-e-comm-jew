@@ -1,4 +1,4 @@
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import CartPageContent from "@/components/cart/CartPageContent";
 
 const jost = Jost({

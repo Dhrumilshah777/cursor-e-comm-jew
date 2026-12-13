@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getOptimizedImageSrc,
@@ -234,7 +234,7 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
             className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Previous categories"
           >
-            <span aria-hidden="true">‹</span>
+            <span aria-hidden="true">â€¹</span>
           </button>
           <button
             type="button"
@@ -243,7 +243,7 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
             className="flex h-9 w-9 cursor-pointer items-center justify-center text-2xl font-light text-zinc-800 transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-25"
             aria-label="Next categories"
           >
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">â€º</span>
           </button>
         </div>
       )}

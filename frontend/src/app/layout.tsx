@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "@/lib/fonts";
 import ConditionalFooter from "@/components/ConditionalFooter";
 import ConditionalNavbar from "@/components/ConditionalNavbar";
 import AnalyticsScripts from "@/components/analytics/AnalyticsScripts";
@@ -34,6 +34,18 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&family=Great+Vibes&family=Jost:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        />
+      </head>
       <body
         className="flex min-h-full flex-col font-sans"
         suppressHydrationWarning

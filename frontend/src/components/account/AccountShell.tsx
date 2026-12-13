@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import AccountNav from "@/components/account/AccountNav";
@@ -148,7 +148,7 @@ export default function AccountShell({
                 href={mobileBackHref}
                 className="mb-6 inline-flex cursor-pointer items-center gap-2 text-[11px] font-light uppercase tracking-[0.16em] text-zinc-600 transition hover:text-zinc-900 lg:hidden"
               >
-                <span aria-hidden="true">←</span>
+                <span aria-hidden="true">â†</span>
                 {mobileBackLabel}
               </Link>
             ) : null}

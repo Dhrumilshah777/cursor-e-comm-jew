@@ -1,56 +1,27 @@
-import { notFound } from "next/navigation";
-import CategoryBanner from "@/components/CategoryBanner";
-import CollectionProductGrid from "@/components/CollectionProductGrid";
-import {
-  getCollection,
-  isCollectionSlug,
-} from "@/data/collections";
-import { fetchProducts } from "@/lib/productsApi";
+import { Jost } from "@/lib/fonts";
+import CheckoutPageContent from "@/components/checkout/CheckoutPageContent";
 
-export const revalidate = 60;
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  display: "swap",
+});
 
-type PageProps = {
-  params: Promise<{ slug: string }>;
+export const metadata = {
+  title: "Checkout | Wholesale Jewelry",
 };
 
-// Collection pages fetch products from the live API — skip build-time pre-render
-// so Vercel deploys succeed even when Render is cold or unreachable during build.
-export const dynamicParams = true;
-
-export async function generateMetadata({ params }: PageProps) {
-  const { slug } = await params;
-  if (!isCollectionSlug(slug)) return { title: "Collection" };
-
-  const collection = getCollection(slug);
-  return {
-    title: `${collection.name} | Jewelry`,
-    description: collection.tagline,
-  };
-}
-
-export default async function CollectionPage({ params }: PageProps) {
-  const { slug } = await params;
-
-  if (!isCollectionSlug(slug)) {
-    notFound();
-  }
-
-  const collection = getCollection(slug);
-  let products: Awaited<ReturnType<typeof fetchProducts>> = [];
-
-  try {
-    products = await fetchProducts(slug);
-  } catch {
-    products = [];
-  }
-
+export default function CheckoutPage() {
   return (
-    <>
-      <CategoryBanner collection={collection} />
-      <CollectionProductGrid
-        products={products}
-        categoryName={collection.name}
-      />
-    </>
+    <div className={`${jost.className} flex-1`}>
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <h1 className="text-2xl font-light uppercase tracking-[0.12em] text-zinc-950 sm:text-3xl">
+          Checkout
+        </h1>
+        <div className="mt-8">
+          <CheckoutPageContent />
+        </div>
+      </div>
+    </div>
   );
 }

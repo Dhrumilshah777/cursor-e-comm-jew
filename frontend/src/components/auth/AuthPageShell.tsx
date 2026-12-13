@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import type { ReactNode } from "react";
 
 const jost = Jost({
@@ -34,7 +34,7 @@ export default function AuthPageShell({
 
         <p className="mt-6 text-center text-xs font-light text-zinc-500">
           <Link href="/" className="hover:text-zinc-800">
-            ← Continue shopping
+            â† Continue shopping
           </Link>
         </p>
       </div>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "@/lib/fonts";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {

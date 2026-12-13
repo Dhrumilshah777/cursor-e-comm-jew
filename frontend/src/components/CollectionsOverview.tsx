@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Jost, Playfair_Display } from "next/font/google";
+import { Jost, Playfair_Display } from "@/lib/fonts";
 import {
   collections,
   type CollectionConfig,
@@ -145,7 +145,7 @@ export function CollectionsPageHero() {
               Our Collections
             </h1>
             <p className="mt-3 max-w-md text-sm font-light tracking-wide text-white/90 sm:text-base">
-              Explore hallmarked gold across categories and styles — rings,
+              Explore hallmarked gold across categories and styles â€” rings,
               necklaces, earrings, and more.
             </p>
           </div>

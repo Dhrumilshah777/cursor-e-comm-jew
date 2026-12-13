@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Jost, Playfair_Display } from "next/font/google";
+import { Jost, Playfair_Display } from "@/lib/fonts";
 import type { CollectionConfig } from "@/data/collections";
 const jost = Jost({
   subsets: ["latin"],

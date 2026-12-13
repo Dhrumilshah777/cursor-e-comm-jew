@@ -1,6 +1,6 @@
 "use client";
 
-import { Great_Vibes } from "next/font/google";
+import { Great_Vibes } from "@/lib/fonts";
 import { useEffect, useState } from "react";
 
 const logoScript = Great_Vibes({

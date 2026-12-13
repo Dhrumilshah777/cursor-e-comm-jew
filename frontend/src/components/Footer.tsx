@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Great_Vibes, Jost } from "next/font/google";
+import { Great_Vibes, Jost } from "@/lib/fonts";
 import { FormEvent, useState, type ReactNode } from "react";
 import type { IconType } from "react-icons";
 import {
@@ -322,7 +322,7 @@ export default function Footer() {
       <div className="border-t border-zinc-200 bg-zinc-950">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p className="text-xs font-light text-zinc-400">
-            © {currentYear} Jewelry. All Rights Reserved.
+            Â© {currentYear} Jewelry. All Rights Reserved.
           </p>
           <nav
             className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IoCheckmark,
@@ -34,9 +34,9 @@ const sortOptions: { value: SortOption; label: string }[] = [
 ];
 
 const priceFilters: { value: PriceFilter; label: string }[] = [
-  { value: "under-5000", label: "Under ₹5,000" },
-  { value: "5000-10000", label: "₹5,000 – ₹10,000" },
-  { value: "above-10000", label: "Above ₹10,000" },
+  { value: "under-5000", label: "Under â‚¹5,000" },
+  { value: "5000-10000", label: "â‚¹5,000 â€“ â‚¹10,000" },
+  { value: "above-10000", label: "Above â‚¹10,000" },
 ];
 
 const toolbarButtonClass =

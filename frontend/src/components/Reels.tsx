@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const jost = Jost({
@@ -235,7 +235,7 @@ function ReelsCarousel({ items }: { items: ReelItem[] }) {
         className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-100 text-lg text-zinc-800 shadow-md transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 sm:left-2 sm:h-10 sm:w-10 md:left-0"
         aria-label="Previous reel"
       >
-        <span aria-hidden="true">‹</span>
+        <span aria-hidden="true">â€¹</span>
       </button>
       <button
         type="button"
@@ -244,7 +244,7 @@ function ReelsCarousel({ items }: { items: ReelItem[] }) {
         className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-100 text-lg text-zinc-800 shadow-md transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 sm:right-2 sm:h-10 sm:w-10 md:right-0"
         aria-label="Next reel"
       >
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">â€º</span>
       </button>
     </div>
   );

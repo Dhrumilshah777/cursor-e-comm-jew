@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Great_Vibes } from "next/font/google";
+import { Great_Vibes } from "@/lib/fonts";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 
 const jost = Jost({
   subsets: ["latin"],

@@ -3,6 +3,32 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-geist-sans: "Geist", sans-serif;
+  --font-geist-mono: "Geist Mono", monospace;
+}
+
+.font-geist-sans {
+  font-family: "Geist", sans-serif;
+}
+
+.font-geist-mono {
+  font-family: "Geist Mono", monospace;
+}
+
+.font-jost {
+  font-family: "Jost", sans-serif;
+}
+
+.font-great-vibes {
+  font-family: "Great Vibes", cursive;
+}
+
+.font-playfair-display {
+  font-family: "Playfair Display", serif;
+}
+
+.font-cormorant-garamond {
+  font-family: "Cormorant Garamond", serif;
 }
 
 @theme inline {

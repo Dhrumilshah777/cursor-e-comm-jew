@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   adminLogout,
@@ -49,7 +49,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className={`${jost.className} flex min-h-[50vh] items-center justify-center bg-[#faf8f5]`}>
-        <p className="text-sm font-light text-zinc-500">Loading admin…</p>
+        <p className="text-sm font-light text-zinc-500">Loading adminâ€¦</p>
       </div>
     );
   }

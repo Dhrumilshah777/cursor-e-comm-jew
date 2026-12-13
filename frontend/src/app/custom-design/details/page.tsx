@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import CustomizeDesignForm from "@/components/custom-design/CustomizeDesignForm";
 
 const jost = Jost({

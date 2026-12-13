@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const jost = Jost({
@@ -274,7 +274,7 @@ function CollectionCarousel({ items }: { items: CollectionItem[] }) {
         className="absolute left-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lg text-zinc-900 shadow-md transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 sm:left-4 sm:h-10 sm:w-10 md:left-6 lg:left-10"
         aria-label="Previous collection"
       >
-        <span aria-hidden="true">‹</span>
+        <span aria-hidden="true">â€¹</span>
       </button>
 
       <button
@@ -284,7 +284,7 @@ function CollectionCarousel({ items }: { items: CollectionItem[] }) {
         className="absolute right-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lg text-zinc-900 shadow-md transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 sm:right-4 sm:h-10 sm:w-10 md:right-6 lg:right-10"
         aria-label="Next collection"
       >
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">â€º</span>
       </button>
     </div>
   );

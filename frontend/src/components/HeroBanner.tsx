@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Jost } from "next/font/google";
+import { Jost } from "@/lib/fonts";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   getOptimizedImageSrc,
@@ -159,7 +159,7 @@ export default function HeroBanner() {
                 >
                   <span className="h-px flex-1 bg-zinc-900/70" />
                   <span className="text-[11px] leading-none text-zinc-950">
-                    ◇
+                    â—‡
                   </span>
                   <span className="h-px flex-1 bg-zinc-900/70" />
                 </div>
@@ -240,7 +240,7 @@ export default function HeroBanner() {
                 className="flex min-h-12 min-w-10 items-center justify-center text-4xl font-light leading-none text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] transition-opacity hover:opacity-80 sm:min-h-14 sm:min-w-12 sm:text-5xl md:text-6xl"
                 aria-label="Previous slide"
               >
-                <span aria-hidden="true">‹</span>
+                <span aria-hidden="true">â€¹</span>
               </button>
               <button
                 type="button"
@@ -248,7 +248,7 @@ export default function HeroBanner() {
                 className="flex min-h-12 min-w-10 items-center justify-center text-4xl font-light leading-none text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] transition-opacity hover:opacity-80 sm:min-h-14 sm:min-w-12 sm:text-5xl md:text-6xl"
                 aria-label="Next slide"
               >
-                <span aria-hidden="true">›</span>
+                <span aria-hidden="true">â€º</span>
               </button>
             </div>
           </div>
