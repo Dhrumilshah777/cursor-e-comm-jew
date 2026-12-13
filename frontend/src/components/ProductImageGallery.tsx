@@ -1,6 +1,10 @@
 "use client";
 
 import { setProductLightboxOpen } from "@/lib/productLightbox";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IoClose } from "react-icons/io5";
@@ -257,13 +261,14 @@ export default function ProductImageGallery({
           aria-label={`Open ${alt} image`}
         >
           <Image
-            src={mainSrc}
+            src={getOptimizedImageSrc(mainSrc, 1200, 95)}
             alt={alt}
             fill
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 45vw"
             priority
-            unoptimized={!isExternalImage(mainSrc)}
+            quality={95}
+            unoptimized={!isExternalImage(mainSrc) || isImageKitUrl(mainSrc)}
           />
         </button>
 
@@ -283,12 +288,13 @@ export default function ProductImageGallery({
                 aria-pressed={active === i}
               >
                 <Image
-                  src={src}
+                  src={getOptimizedImageSrc(src, 160, 90)}
                   alt=""
                   fill
                   className="object-cover"
                   sizes="76px"
-                  unoptimized={!isExternalImage(src)}
+                  quality={90}
+                  unoptimized={!isExternalImage(src) || isImageKitUrl(src)}
                 />
               </button>
             ))}
@@ -369,7 +375,8 @@ export default function ProductImageGallery({
                         : "object-cover"
                     }
                     sizes="100vw"
-                    unoptimized={!isExternalImage(lightboxSrc)}
+                    quality={95}
+                    unoptimized
                   />
                 </div>
               ) : null}

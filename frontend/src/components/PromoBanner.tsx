@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -37,18 +41,22 @@ export default function PromoBanner({
       >
         <div className="relative aspect-[3/4] w-full md:aspect-[2/1]">
           <Image
-            src={mobileImage}
+            src={getOptimizedImageSrc(mobileImage, 1000, 90)}
             alt={alt}
             fill
             className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] md:hidden"
             sizes="100vw"
+            quality={90}
+            unoptimized={isImageKitUrl(mobileImage)}
           />
           <Image
-            src={image}
+            src={getOptimizedImageSrc(image, 1600, 90)}
             alt={alt}
             fill
             className="hidden object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] md:block"
             sizes="(max-width: 1280px) 100vw, 1280px"
+            quality={90}
+            unoptimized={isImageKitUrl(image)}
           />
 
           <div

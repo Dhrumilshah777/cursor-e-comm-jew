@@ -6,6 +6,10 @@ import { Great_Vibes, Jost } from "next/font/google";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import WishlistButton from "@/components/wishlist/WishlistButton";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 const jost = Jost({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
@@ -45,13 +49,15 @@ const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
   Studs: ["stud", "studs"],
 };
 
+const FIRST_TOP_STYLE_IMAGE =
+  "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20gold%20pendant%20set-new.png";
+
 const products: TopStyleProduct[] = [
   {
     id: "top-style-1",
     name: "Pearl Drop Earrings",
     href: "/products/pearl-drop-earrings",
-    image:
-      "https://i.pinimg.com/736x/57/21/fc/5721fc3ccfc5381ff09c753bc11692d1.jpg",
+    image: FIRST_TOP_STYLE_IMAGE,
     alt: "Pearl drop earrings",
     price: "₹4,850",
     metal: "Yellow Gold",
@@ -96,11 +102,13 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
-          src={product.image}
+          src={getOptimizedImageSrc(product.image, 800, 90)}
           alt={product.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 28vw, 25vw"
+          quality={90}
+          unoptimized={isImageKitUrl(product.image)}
         />
         <WishlistButton
           productId={product.id}
@@ -133,14 +141,22 @@ export default function TopStyles({
   const [isPaused, setIsPaused] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  const normalizedItems = useMemo(
+    () =>
+      items.map((item, index) =>
+        index === 0 ? { ...item, image: FIRST_TOP_STYLE_IMAGE } : item,
+      ),
+    [items],
+  );
+
   const filteredItems = useMemo(() => {
-    if (activeTab === "All") return items;
+    if (activeTab === "All") return normalizedItems;
     const keywords = TAB_KEYWORDS[activeTab];
-    return items.filter((item) => {
+    return normalizedItems.filter((item) => {
       const haystack = `${item.category ?? ""} ${item.name} ${item.href}`.toLowerCase();
       return keywords.some((kw) => haystack.includes(kw));
     });
-  }, [activeTab, items]);
+  }, [activeTab, normalizedItems]);
 
   const handleTabChange = (tab: TopStyleTab) => {
     setActiveTab(tab);

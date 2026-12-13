@@ -12,6 +12,10 @@ import {
 } from "react-icons/io5";
 import type { CollectionProduct } from "@/data/collections";
 import WishlistButton from "@/components/wishlist/WishlistButton";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -58,13 +62,15 @@ function ProductCard({ product }: { product: CollectionProduct }) {
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
-          src={product.image}
+          src={getOptimizedImageSrc(product.image, 800, 90)}
           alt={product.alt}
           fill
           className={`object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
             soldOut ? "opacity-60 grayscale" : ""
           }`}
           sizes="(max-width: 1024px) 50vw, 22vw"
+          quality={90}
+          unoptimized={isImageKitUrl(product.image)}
         />
         {soldOut ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/30">

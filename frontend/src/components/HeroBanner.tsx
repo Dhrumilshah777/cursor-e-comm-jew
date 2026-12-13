@@ -4,6 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Jost } from "next/font/google";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -103,30 +107,36 @@ export default function HeroBanner() {
                 {slide.mobileImage ? (
                   <>
                     <Image
-                      src={slide.mobileImage}
+                      src={getOptimizedImageSrc(slide.mobileImage, 1000, 90)}
                       alt={slide.alt}
                       fill
                       className="object-cover md:hidden"
                       sizes="100vw"
                       priority={i === 0}
+                      quality={90}
+                      unoptimized={isImageKitUrl(slide.mobileImage)}
                     />
                     <Image
-                      src={slide.image}
+                      src={getOptimizedImageSrc(slide.image, 1600, 90)}
                       alt={slide.alt}
                       fill
                       className="hidden object-cover md:block"
                       sizes="100vw"
                       priority={i === 0}
+                      quality={90}
+                      unoptimized={isImageKitUrl(slide.image)}
                     />
                   </>
                 ) : (
                   <Image
-                    src={slide.image}
+                    src={getOptimizedImageSrc(slide.image, 1600, 90)}
                     alt={slide.alt}
                     fill
                     className="object-cover"
                     sizes="100vw"
                     priority={i === 0}
+                    quality={90}
+                    unoptimized={isImageKitUrl(slide.image)}
                   />
                 )}
               </div>

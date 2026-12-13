@@ -5,6 +5,10 @@ import Link from "next/link";
 import { Jost } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
 import WishlistButton from "@/components/wishlist/WishlistButton";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 const jost = Jost({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
@@ -120,11 +124,13 @@ function ProductCard({ product }: { product: ProductItem }) {
     <Link href={product.href} className="group flex w-full flex-col gap-3">
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
         <Image
-          src={product.image}
+          src={getOptimizedImageSrc(product.image, 800, 90)}
           alt={product.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 1024px) 45vw, 12vw"
+          sizes="(max-width: 1024px) 45vw, 25vw"
+          quality={90}
+          unoptimized={isImageKitUrl(product.image)}
         />
         <WishlistButton
           productId={product.id}

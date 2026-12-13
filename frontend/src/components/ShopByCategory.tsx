@@ -4,6 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Jost } from "next/font/google";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -49,7 +53,7 @@ const categories: CategoryItem[] = [
     name: "Earrings",
     href: "/collections/earrings",
     image:
-      "https://i.pinimg.com/736x/57/21/fc/5721fc3ccfc5381ff09c753bc11692d1.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/earrings-shop-by-category.png",
     alt: "Diamond stud earrings",
   },
   {
@@ -57,7 +61,7 @@ const categories: CategoryItem[] = [
     name: "Pendants",
     href: "/collections/pendants",
     image:
-      "https://i.pinimg.com/736x/91/7b/6b/917b6b5f464c44229dcc2bbfa2a954d7.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/shop-by-category-pendant.png",
     alt: "Diamond pendant necklace",
   },
   {
@@ -86,11 +90,13 @@ function CategoryCard({ category }: { category: CategoryItem }) {
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-200 lg:aspect-square lg:max-w-none">
         <Image
-          src={category.image}
+          src={getOptimizedImageSrc(category.image, 800, 90)}
           alt={category.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          sizes="(max-width: 1024px) 50vw, 18vw"
+          sizes="(max-width: 1024px) 50vw, 25vw"
+          quality={90}
+          unoptimized={isImageKitUrl(category.image)}
         />
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/55 to-transparent lg:hidden"
