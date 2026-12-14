@@ -37,7 +37,7 @@ const categories: CategoryItem[] = [
     name: "Bracelets",
     href: "/collections/bracelets",
     image:
-      "https://i.pinimg.com/1200x/47/17/32/4717327a9027cc7f683ae86644b18905.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Bracelet-Shop-By-Category.png",
     alt: "Gold bracelet with pearls",
   },
   {
