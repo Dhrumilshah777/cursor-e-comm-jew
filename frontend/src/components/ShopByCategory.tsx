@@ -45,7 +45,7 @@ const categories: CategoryItem[] = [
     name: "Rings",
     href: "/collections/rings",
     image:
-      "https://i.pinimg.com/736x/bb/94/5f/bb945fbfb6d5a5c16647ad1f97b03ac5.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Single-Solitaire-Shop-By-Category.webp",
     alt: "Solitaire diamond ring",
   },
   {
