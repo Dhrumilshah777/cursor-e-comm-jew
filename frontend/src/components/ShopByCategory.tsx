@@ -25,12 +25,12 @@ export type CategoryItem = {
 
 const categories: CategoryItem[] = [
   {
-    id: "necklaces",
-    name: "Necklaces",
-    href: "/collections/necklaces",
+    id: "pendants",
+    name: "Pendants",
+    href: "/collections/pendants",
     image:
-      "https://i.pinimg.com/1200x/76/a4/5a/76a45a09a561e900917c4ee660f27e45.jpg",
-    alt: "Gold pendant necklace",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Pendant-Shop-Category.png",
+    alt: "Diamond pendant necklace",
   },
   {
     id: "bracelets",
@@ -57,19 +57,11 @@ const categories: CategoryItem[] = [
     alt: "Diamond stud earrings",
   },
   {
-    id: "pendants",
-    name: "Pendants",
-    href: "/collections/pendants",
-    image:
-      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/shop-by-category-pendant.png",
-    alt: "Diamond pendant necklace",
-  },
-  {
     id: "mangalsutra",
     name: "Mangalsutra",
     href: "/collections/mangalsutra",
     image:
-      "https://i.pinimg.com/736x/49/7f/69/497f699de95ec3c83a814eeb1be0ecee.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Mangalsutra-Shop-By-Category.png?updatedAt=1797326366985",
     alt: "Gold mangalsutra necklace",
   },
   {
