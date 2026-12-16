@@ -52,6 +52,8 @@ const TAB_KEYWORDS: Record<Exclude<TopStyleTab, "All">, string[]> = {
 const TOP_STYLE_IMAGE_OVERRIDES: Record<number, string> = {
   0: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Rose%20Gold%20Pendant-Top%20Styles.png",
   1: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Fancy-Ring-Top-Styles.png",
+  2: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Imp-bali-Top-Styles.png",
+  3: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Casting-Ring-Gents-Top-Styles.png",
 };
 
 const products: TopStyleProduct[] = [
@@ -77,8 +79,7 @@ const products: TopStyleProduct[] = [
     id: "top-style-3",
     name: "Layered Bracelet Set",
     href: "/products/layered-bracelet-set",
-    image:
-      "https://i.pinimg.com/1200x/47/17/32/4717327a9027cc7f683ae86644b18905.jpg",
+    image: TOP_STYLE_IMAGE_OVERRIDES[2],
     alt: "Layered bracelet set",
     price: "₹3,450",
     metal: "White Gold",
@@ -87,8 +88,7 @@ const products: TopStyleProduct[] = [
     id: "top-style-4",
     name: "Solitaire Ring",
     href: "/products/solitaire-ring",
-    image:
-      "https://i.pinimg.com/736x/bb/94/5f/bb945fbfb6d5a5c16647ad1f97b03ac5.jpg",
+    image: TOP_STYLE_IMAGE_OVERRIDES[3],
     alt: "Solitaire diamond ring",
     price: "₹12,900",
     metal: "Yellow Gold",

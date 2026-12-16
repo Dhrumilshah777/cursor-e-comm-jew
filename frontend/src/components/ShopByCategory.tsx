@@ -65,12 +65,12 @@ const categories: CategoryItem[] = [
     alt: "Gold mangalsutra necklace",
   },
   {
-    id: "studs",
-    name: "Studs",
-    href: "/collections/earrings",
+    id: "chains",
+    name: "Chains",
+    href: "/collections/necklaces",
     image:
-      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/new-pen-dol.png",
-    alt: "Gold stud earrings",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Chain-SBYC.jpg",
+    alt: "Gold chains",
   },
 ];
 
@@ -131,7 +131,6 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
   const maxIndex = Math.max(0, slides.length - 1);
   const [index, setIndex] = useState(0);
   const [stepPx, setStepPx] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const touchStartXRef = useRef<number | null>(null);
 
@@ -169,28 +168,14 @@ function MobileCategorySlider({ items }: { items: CategoryItem[] }) {
 
   const showNav = maxIndex > 0;
 
-  useEffect(() => {
-    if (!showNav || isPaused) return;
-    const timer = window.setInterval(() => {
-      setIndex((i) => (i >= maxIndex ? 0 : i + 1));
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, [showNav, isPaused, maxIndex]);
-
   return (
-    <div
-      className="lg:hidden"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
+    <div className="lg:hidden">
       <div
         className="overflow-hidden"
         onTouchStart={(e) => {
-          setIsPaused(true);
           touchStartXRef.current = e.touches[0]?.clientX ?? null;
         }}
         onTouchEnd={(e) => {
-          setIsPaused(false);
           if (touchStartXRef.current === null) return;
           const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
           const delta = touchStartXRef.current - endX;
