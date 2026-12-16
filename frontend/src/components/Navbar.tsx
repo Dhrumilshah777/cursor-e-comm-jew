@@ -30,9 +30,9 @@ const utilityLinks = [
 ] as const;
 
 const mainNavLinks = [
-  { href: "/", label: "HOME" },
   { href: "/collections", label: "COLLECTIONS" },
   { href: "/new-arrivals", label: "NEW ARRIVALS" },
+  { href: "/custom-creations", label: "OUR CUSTOM CREATIONS" },
   { href: "/about", label: "ABOUT US" },
   { href: "/contact", label: "CONTACT" },
 ] as const;
