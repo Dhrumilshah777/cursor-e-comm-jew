@@ -1,4 +1,5 @@
 import AudienceCollections from "@/components/AudienceCollections";
+import BisHallmarkSection from "@/components/BisHallmarkSection";
 import Reels, { type ReelItem } from "@/components/Reels";
 import HeroBanner from "@/components/HeroBanner";
 import NewArrivals, { type ProductItem } from "@/components/NewArrivals";
@@ -79,6 +80,7 @@ export default async function Home() {
       <ShopByCategory />
       <TopStyles items={topStyleItems} />
       <PromoBanner />
+      <BisHallmarkSection />
       <ShopByRecipient />
       <NewArrivals items={newArrivalItems} />
       <PromoVideo />
