@@ -80,7 +80,7 @@ export default async function Home() {
       <ShopByCategory />
       <TopStyles items={topStyleItems} />
       <PromoBanner />
-      <BisHallmarkSection />
+      {/* <BisHallmarkSection /> */}
       <ShopByRecipient />
       <NewArrivals items={newArrivalItems} />
       <PromoVideo />
