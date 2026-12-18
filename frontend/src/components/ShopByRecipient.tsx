@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Jost } from "@/lib/fonts";
+import {
+  getOptimizedImageSrc,
+  isImageKitUrl,
+} from "@/lib/imageOptimization";
 
 const jost = Jost({
   subsets: ["latin"],
@@ -22,7 +26,7 @@ const recipients: RecipientItem[] = [
     label: "Gifts for her",
     href: "/collections/gifts-for-her",
     image:
-      "https://i.pinimg.com/736x/57/21/fc/5721fc3ccfc5381ff09c753bc11692d1.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/gift-for-her.png",
     alt: "Jewelry gift for her",
   },
   {
@@ -30,7 +34,7 @@ const recipients: RecipientItem[] = [
     label: "Gifts for him",
     href: "/collections/gifts-for-him",
     image:
-      "https://i.pinimg.com/736x/bb/94/5f/bb945fbfb6d5a5c16647ad1f97b03ac5.jpg",
+      "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/gift-for-him.png",
     alt: "Jewelry gift for him",
   },
 ];
@@ -43,11 +47,13 @@ function RecipientCard({ item }: { item: RecipientItem }) {
     >
       <div className="relative aspect-[6/6.5] w-full overflow-hidden bg-zinc-200 sm:aspect-[6/6.4] lg:aspect-[5/4.5]">
         <Image
-          src={item.image}
+          src={getOptimizedImageSrc(item.image, 1000, 90)}
           alt={item.alt}
           fill
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           sizes="(max-width: 1024px) 50vw, 24vw"
+          quality={90}
+          unoptimized={isImageKitUrl(item.image)}
         />
       </div>
       <span className="text-center text-xs font-normal uppercase tracking-[0.18em] text-zinc-900 sm:text-base lg:text-lg lg:tracking-[0.22em]">
