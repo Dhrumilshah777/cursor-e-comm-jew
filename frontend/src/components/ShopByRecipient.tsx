@@ -79,7 +79,7 @@ export default function ShopByRecipient({
             id="shop-by-recipient-heading"
             className="text-2xl font-light tracking-wide text-zinc-950 min-[480px]:text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl"
           >
-            Shop By Recipient
+            The Art of Gifting
           </h2>
           <p className="mx-auto mt-3 max-w-md text-xs font-normal tracking-[0.1em] text-zinc-600 min-[480px]:text-sm sm:mt-4 sm:text-base">
             Curated gifts for every special someone.

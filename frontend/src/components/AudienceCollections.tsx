@@ -85,8 +85,20 @@ export default function AudienceCollections({
   return (
     <section
       className={`${jost.className} w-full bg-[#f5f1ed] px-0 py-12 sm:px-6 sm:py-16 md:py-20 lg:px-8 lg:py-24`}
-      aria-label="Shop by audience"
+      aria-labelledby="audience-collections-heading"
     >
+      <div className="mx-auto mb-8 max-w-7xl px-4 text-center sm:mb-12 sm:px-0 md:mb-14 lg:mb-16">
+        <h2
+          id="audience-collections-heading"
+          className="text-2xl font-light tracking-wide text-zinc-950 min-[480px]:text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl"
+        >
+          The Collections Edit
+        </h2>
+        <p className="mx-auto mt-3 max-w-md px-2 text-xs font-normal tracking-[0.1em] text-zinc-600 min-[480px]:mt-4 min-[480px]:max-w-xl min-[480px]:text-sm min-[480px]:tracking-[0.12em] sm:mt-5 sm:text-base">
+          Explore thoughtfully curated jewellery for men, women and little ones.
+        </p>
+      </div>
+
       <div className="mx-auto flex w-full max-w-7xl snap-x snap-mandatory scroll-px-4 gap-3.5 overflow-x-auto px-4 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:gap-6">
         {items.map((item) => (
           <CollectionCard key={item.id} item={item} />
