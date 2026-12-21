@@ -95,7 +95,7 @@ export default function AudienceCollections({
           The Collections Edit
         </h2>
         <p className="mx-auto mt-3 max-w-md px-2 text-xs font-normal tracking-[0.1em] text-zinc-600 min-[480px]:mt-4 min-[480px]:max-w-xl min-[480px]:text-sm min-[480px]:tracking-[0.12em] sm:mt-5 sm:text-base">
-          Explore thoughtfully curated jewellery for men, women and little ones.
+          Curated jewellery for men, women and little ones.
         </p>
       </div>
 
