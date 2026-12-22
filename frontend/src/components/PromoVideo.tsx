@@ -45,8 +45,8 @@ export default function PromoVideo({
             className="pointer-events-none absolute inset-0 bg-black/25"
             aria-hidden="true"
           />
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white">
-            <h2 className="text-3xl font-light leading-tight tracking-wide sm:text-4xl lg:text-5xl">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pt-10 text-center text-white sm:pt-12 md:pt-0">
+            <h2 className="text-2xl font-light leading-tight tracking-wide sm:text-3xl lg:text-4xl">
               Designed to Be Worn
               <span className="mt-1 block">Every Day</span>
             </h2>
