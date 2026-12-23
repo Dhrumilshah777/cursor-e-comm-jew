@@ -64,7 +64,7 @@ export default function AdminProductsTable() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="border border-zinc-300 bg-white px-3 py-2 text-sm font-light"
+            className="border border-zinc-300 bg-white px-3 py-2 text-base font-light"
           >
             <option value="">All categories</option>
             {collectionSlugs.map((slug) => (

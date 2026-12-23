@@ -14,7 +14,7 @@ import {
 } from "@/lib/pricing";
 
 const inputClass =
-  "w-full max-w-xs border border-zinc-300 bg-white px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400";
+  "w-full max-w-xs border border-zinc-300 bg-white px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400";
 
 function RateRow({ label, value, note }: { label: string; value: string; note?: string }) {
   return (

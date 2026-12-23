@@ -84,7 +84,7 @@ export default function PhoneLoginForm({
             setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
             if (message) setMessage(null);
           }}
-          className="min-w-0 flex-1 px-3 py-3 text-sm font-light tracking-wide text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+          className="min-w-0 flex-1 px-3 py-3 text-base font-light tracking-wide text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
         />
       </div>
 

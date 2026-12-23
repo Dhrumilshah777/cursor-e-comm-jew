@@ -117,7 +117,7 @@ export default function AdminReturnsPanel() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="mt-1 border border-zinc-200 bg-white px-3 py-2 text-sm font-light"
+            className="mt-1 border border-zinc-200 bg-white px-3 py-2 text-base font-light"
           >
             <option value="">All</option>
             <option value="under_review">Under review</option>
@@ -239,7 +239,7 @@ export default function AdminReturnsPanel() {
                           }))
                         }
                         rows={3}
-                        className="mt-2 w-full border border-zinc-200 px-3 py-2 text-sm font-light"
+                        className="mt-2 w-full border border-zinc-200 px-3 py-2 text-base font-light"
                       />
                       <button
                         type="button"

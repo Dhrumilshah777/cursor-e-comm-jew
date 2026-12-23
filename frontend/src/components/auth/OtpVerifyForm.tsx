@@ -111,7 +111,7 @@ export default function OtpVerifyForm({
           setOtp(e.target.value.replace(/\D/g, "").slice(0, 6));
           if (message) setMessage(null);
         }}
-        className="mt-2 w-full border border-zinc-300 px-3 py-3 text-center text-sm font-light tracking-[0.35em] text-zinc-900 placeholder:tracking-normal placeholder:text-zinc-400 focus:outline-none"
+        className="mt-2 w-full border border-zinc-300 px-3 py-3 text-center text-base font-light tracking-[0.35em] text-zinc-900 placeholder:tracking-normal placeholder:text-zinc-400 focus:outline-none"
       />
 
       {message ? <p className="mt-2 text-sm font-light text-red-600">{message}</p> : null}

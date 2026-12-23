@@ -148,7 +148,7 @@ function SectionBlock({
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
                 placeholder="https://…mp4 or hosted video URL"
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
               />
             </label>
             <label className="block">
@@ -158,7 +158,7 @@ function SectionBlock({
               <input
                 value={posterUrl}
                 onChange={(e) => setPosterUrl(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
               />
             </label>
             <label className="block">
@@ -169,7 +169,7 @@ function SectionBlock({
                 value={linkUrl}
                 onChange={(e) => setLinkUrl(e.target.value)}
                 placeholder="/products/slug"
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
               />
             </label>
             <label className="block sm:col-span-2">
@@ -179,7 +179,7 @@ function SectionBlock({
               <input
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
               />
             </label>
             <button
@@ -203,7 +203,7 @@ function SectionBlock({
                   setCategoryFilter(e.target.value);
                   setSelectedProductId("");
                 }}
-                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-base font-light"
               >
                 <option value="">All categories</option>
                 {collectionSlugs.map((slug) => (
@@ -220,7 +220,7 @@ function SectionBlock({
               <select
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-sm font-light"
+                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-base font-light"
               >
                 <option value="">Select product…</option>
                 {filteredProducts.map((product) => (

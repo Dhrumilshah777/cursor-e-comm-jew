@@ -70,7 +70,7 @@ export default function ProductPincodeCheck({ weightKg = 0.1 }: ProductPincodeCh
             setPincode(ev.target.value.replace(/\D/g, "").slice(0, 6));
             if (message) setMessage(null);
           }}
-          className="w-44 border border-zinc-300 px-4 py-3.5 text-sm font-light tracking-widest text-zinc-900 placeholder:tracking-normal placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none sm:w-48"
+          className="w-44 border border-zinc-300 px-4 py-3.5 text-base font-light tracking-widest text-zinc-900 placeholder:tracking-normal placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none sm:w-48"
         />
         <button
           type="submit"

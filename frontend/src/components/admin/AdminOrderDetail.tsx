@@ -299,7 +299,7 @@ export default function AdminOrderDetail({ orderId }: { orderId: string }) {
             <select
               value={statusDraft}
               onChange={(e) => setStatusDraft(e.target.value)}
-              className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+              className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
             >
               {ADMIN_ORDER_STATUSES.map((option) => {
                 const webhookOnly = ADMIN_WEBHOOK_ONLY_STATUS_CODES.has(option.code);

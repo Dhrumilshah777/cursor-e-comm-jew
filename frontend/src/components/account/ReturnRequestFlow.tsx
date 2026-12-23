@@ -521,7 +521,7 @@ export default function ReturnRequestFlow({ order }: ReturnRequestFlowProps) {
               onChange={(e) => setNotes(e.target.value)}
               rows={5}
               placeholder="Tell us more about the issue"
-              className="mt-6 w-full resize-y border border-zinc-200 bg-white px-4 py-3 text-sm font-light text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
+              className="mt-6 w-full resize-y border border-zinc-200 bg-white px-4 py-3 text-base font-light text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
             />
           </section>
         ) : null}
@@ -555,7 +555,7 @@ export default function ReturnRequestFlow({ order }: ReturnRequestFlowProps) {
                       onChange={(e) =>
                         setAddress((prev) => ({ ...prev, [key]: e.target.value }))
                       }
-                      className="mt-1 w-full border border-zinc-200 px-3 py-2 text-sm font-light text-zinc-900 focus:border-zinc-500 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-200 px-3 py-2 text-base font-light text-zinc-900 focus:border-zinc-500 focus:outline-none"
                     />
                   </label>
                 ))}

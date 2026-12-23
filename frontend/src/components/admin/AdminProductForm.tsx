@@ -113,7 +113,7 @@ function Field({
 }
 
 const inputClass =
-  "w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400";
+  "w-full border border-zinc-300 bg-white px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400";
 
 export default function AdminProductForm({
   productId,

@@ -463,7 +463,7 @@ export default function CheckoutPageContent() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400"
+                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400"
                 placeholder="you@example.com"
               />
             </label>
@@ -587,7 +587,7 @@ export default function CheckoutPageContent() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block sm:col-span-2">
@@ -598,7 +598,7 @@ export default function CheckoutPageContent() {
                       required
                       value={line1}
                       onChange={(e) => setLine1(e.target.value)}
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block sm:col-span-2">
@@ -608,7 +608,7 @@ export default function CheckoutPageContent() {
                     <input
                       value={line2}
                       onChange={(e) => setLine2(e.target.value)}
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block">
@@ -619,7 +619,7 @@ export default function CheckoutPageContent() {
                       required
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block">
@@ -630,7 +630,7 @@ export default function CheckoutPageContent() {
                       required
                       value={state}
                       onChange={(e) => setState(e.target.value)}
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block">
@@ -645,7 +645,7 @@ export default function CheckoutPageContent() {
                       onChange={(e) =>
                         setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
                       }
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                   <label className="block">
@@ -660,7 +660,7 @@ export default function CheckoutPageContent() {
                       onChange={(e) =>
                         setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
                       }
-                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-sm font-light text-zinc-900 focus:outline-none"
+                      className="mt-1 w-full border border-zinc-300 px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none"
                     />
                   </label>
                 </div>
@@ -774,7 +774,7 @@ export default function CheckoutPageContent() {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   placeholder="Enter code"
-                  className="min-w-0 flex-1 border border-zinc-300 bg-white px-3 py-2.5 text-sm font-light uppercase focus:outline-none"
+                  className="min-w-0 flex-1 border border-zinc-300 bg-white px-3 py-2.5 text-base font-light uppercase focus:outline-none"
                 />
                 <button
                   type="button"

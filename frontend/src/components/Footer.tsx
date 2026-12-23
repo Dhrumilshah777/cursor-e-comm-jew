@@ -159,7 +159,7 @@ function NewsletterForm() {
         placeholder="Your email address"
         required
         autoComplete="email"
-        className="min-w-0 flex-1 border border-zinc-300 bg-white px-4 py-3 text-sm font-light text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
+        className="min-w-0 flex-1 border border-zinc-300 bg-white px-4 py-3 text-base font-light text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
       />
       <button
         type="submit"

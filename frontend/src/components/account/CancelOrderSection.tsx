@@ -101,7 +101,7 @@ export default function CancelOrderSection({
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value as CancellationReason | "")}
-              className="mt-2 w-full border border-zinc-200 bg-white px-4 py-3 text-sm font-light text-zinc-900 focus:border-zinc-500 focus:outline-none"
+              className="mt-2 w-full border border-zinc-200 bg-white px-4 py-3 text-base font-light text-zinc-900 focus:border-zinc-500 focus:outline-none"
             >
               <option value="">Select a reason</option>
               {CANCELLATION_REASONS.map((option) => (
@@ -121,7 +121,7 @@ export default function CancelOrderSection({
               onChange={(e) => setNote(e.target.value.slice(0, MAX_CANCELLATION_NOTE_LENGTH))}
               rows={4}
               placeholder="Tell us more..."
-              className="mt-2 w-full resize-y border border-zinc-200 bg-white px-4 py-3 text-sm font-light text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
+              className="mt-2 w-full resize-y border border-zinc-200 bg-white px-4 py-3 text-base font-light text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none"
             />
           </label>
 

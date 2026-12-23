@@ -343,7 +343,7 @@ export default function CustomizeDesignForm() {
 }
 
 const fieldClass =
-  "w-full border border-zinc-200 bg-white px-3 py-2.5 text-sm font-light text-zinc-800 outline-none transition focus:border-zinc-500";
+  "w-full border border-zinc-200 bg-white px-3 py-2.5 text-base font-light text-zinc-800 outline-none transition focus:border-zinc-500";
 
 function Field({
   label,
