@@ -203,10 +203,18 @@ export default function WelcomeLoginPopup() {
               <input
                 type="tel"
                 inputMode="numeric"
-                autoComplete="tel"
+                autoComplete="tel-national"
                 placeholder="Phone Number"
                 value={phoneInput}
-                onChange={(e) => setPhoneInput(e.target.value)}
+                onChange={(e) => {
+                  let digits = e.target.value.replace(/\D/g, "");
+                  if (digits.length > 10 && digits.startsWith("91")) {
+                    digits = digits.slice(2);
+                  } else if (digits.length > 10 && digits.startsWith("0")) {
+                    digits = digits.slice(1);
+                  }
+                  setPhoneInput(digits.slice(0, 10));
+                }}
                 disabled={isSubmitting}
                 className="w-full rounded-none border border-zinc-300 bg-white px-4 py-3 text-base font-light text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-zinc-900 disabled:opacity-60"
               />

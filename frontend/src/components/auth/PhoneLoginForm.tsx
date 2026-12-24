@@ -77,11 +77,17 @@ export default function PhoneLoginForm({
           id="login-phone"
           type="tel"
           inputMode="numeric"
-          autoComplete="tel"
+          autoComplete="tel-national"
           placeholder="10-digit mobile"
           value={phone}
           onChange={(e) => {
-            setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
+            let digits = e.target.value.replace(/\D/g, "");
+            if (digits.length > 10 && digits.startsWith("91")) {
+              digits = digits.slice(2);
+            } else if (digits.length > 10 && digits.startsWith("0")) {
+              digits = digits.slice(1);
+            }
+            setPhone(digits.slice(0, 10));
             if (message) setMessage(null);
           }}
           className="min-w-0 flex-1 px-3 py-3 text-base font-light tracking-wide text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
