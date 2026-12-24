@@ -20,10 +20,33 @@ export type HomepageVideo = {
   caption?: string | null;
 };
 
+export type HomepagePromoSplit = {
+  id: string;
+  videoUrl: string | null;
+  imageUrl: string | null;
+  linkUrl?: string | null;
+  caption?: string | null;
+};
+
+export type HomepageMediaCard = {
+  id: string;
+  image: string;
+  mobileImage?: string | null;
+  label: string;
+  alt: string;
+  href: string;
+};
+
 export type HomepageData = {
   newArrivals: HomepageProductCard[];
   topStyles: HomepageProductCard[];
   eleganceInMotion: HomepageVideo[];
+  promoSplit?: HomepagePromoSplit | null;
+  heroBanners?: HomepageMediaCard[];
+  shopByCategory?: HomepageMediaCard[];
+  promoBanners?: HomepageMediaCard[];
+  shopByRecipient?: HomepageMediaCard[];
+  audienceCollections?: HomepageMediaCard[];
 };
 
 function buildMockHomepage(): HomepageData {
@@ -60,7 +83,13 @@ export async function fetchHomepage(): Promise<HomepageData> {
     if (
       data.newArrivals.length > 0 ||
       data.topStyles.length > 0 ||
-      data.eleganceInMotion.length > 0
+      data.eleganceInMotion.length > 0 ||
+      Boolean(data.promoSplit) ||
+      (data.heroBanners?.length ?? 0) > 0 ||
+      (data.shopByCategory?.length ?? 0) > 0 ||
+      (data.promoBanners?.length ?? 0) > 0 ||
+      (data.shopByRecipient?.length ?? 0) > 0 ||
+      (data.audienceCollections?.length ?? 0) > 0
     ) {
       return data;
     }

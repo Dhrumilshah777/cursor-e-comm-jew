@@ -10,9 +10,21 @@ import {
 
 export const adminHomepageRouter = Router();
 
+const VALID_SECTIONS = new Set<HomepageSection>([
+  "NEW_ARRIVALS",
+  "TOP_STYLES",
+  "ELEGANCE_IN_MOTION",
+  "PROMO_SPLIT",
+  "HERO_BANNER",
+  "SHOP_BY_CATEGORY",
+  "PROMO_BANNER",
+  "SHOP_BY_RECIPIENT",
+  "AUDIENCE_COLLECTIONS",
+]);
+
 function parseSection(value: unknown): HomepageSection | null {
-  if (value === "NEW_ARRIVALS" || value === "TOP_STYLES" || value === "ELEGANCE_IN_MOTION") {
-    return value;
+  if (typeof value === "string" && VALID_SECTIONS.has(value as HomepageSection)) {
+    return value as HomepageSection;
   }
   return null;
 }
@@ -49,6 +61,9 @@ adminHomepageRouter.post("/", async (req, res) => {
       const messages: Record<string, string> = {
         ELEGANCE_LIMIT: "Maximum 4 videos allowed in Elegance in Motion",
         VIDEO_REQUIRED: "Video URL is required",
+        MEDIA_REQUIRED: "Video URL or Image URL is required",
+        IMAGE_REQUIRED: "Image URL is required",
+        IMAGE_OR_PRODUCT_REQUIRED: "Image URL or Product is required",
         PRODUCT_REQUIRED: "Product is required for this section",
         PRODUCT_NOT_FOUND: "Product not found",
         DUPLICATE_PRODUCT: "Product is already in this section",

@@ -20,9 +20,13 @@ const RIGHT_IMAGE_SRC =
 export default function PromoVideo({
   src = VIDEO_SRC,
   imageSrc = RIGHT_IMAGE_SRC,
+  linkUrl = "/collections/earrings",
+  caption = "Signature Earrings",
 }: {
   src?: string;
   imageSrc?: string;
+  linkUrl?: string;
+  caption?: string;
 }) {
   return (
     <section
@@ -61,12 +65,12 @@ export default function PromoVideo({
 
         {/* Right 50% — Featured Image */}
         <Link
-          href="/collections/earrings"
+          href={linkUrl}
           className="group relative block aspect-[4/3] w-full overflow-hidden bg-zinc-100 md:aspect-auto md:h-[520px] lg:h-[600px]"
         >
           <Image
             src={getOptimizedImageSrc(imageSrc, 1200, 90)}
-            alt="Featured gold earrings"
+            alt={caption}
             fill
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, 50vw"
@@ -78,7 +82,7 @@ export default function PromoVideo({
             aria-hidden="true"
           >
             <p className="text-xs font-light uppercase tracking-[0.2em]">
-              Signature Earrings
+              {caption}
             </p>
             <p className="mt-1 text-xs font-normal tracking-wider text-white/90">
               Explore Collection

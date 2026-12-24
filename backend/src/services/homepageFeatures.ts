@@ -37,6 +37,25 @@ export type HomepageVideoDto = {
   linkUrl: string | null;
 };
 
+export type HomepagePromoSplitDto = {
+  id: string;
+  videoUrl: string | null;
+  imageUrl: string | null;
+  linkUrl: string | null;
+  caption: string | null;
+};
+
+export type HomepageMediaCardDto = {
+  id: string;
+  featureId: string;
+  image: string;
+  mobileImage: string | null;
+  label: string;
+  alt: string;
+  href: string;
+  sortOrder: number;
+};
+
 export type HomepageAdminFeatureDto = {
   id: string;
   section: HomepageSection;
@@ -134,16 +153,60 @@ export async function getPublicHomepage() {
       const newArrivals: HomepageProductCardDto[] = [];
       const topStyles: HomepageProductCardDto[] = [];
       const eleganceInMotion: HomepageVideoDto[] = [];
+      const heroBanners: HomepageMediaCardDto[] = [];
+      const shopByCategory: HomepageMediaCardDto[] = [];
+      const promoBanners: HomepageMediaCardDto[] = [];
+      const shopByRecipient: HomepageMediaCardDto[] = [];
+      const audienceCollections: HomepageMediaCardDto[] = [];
+      let promoSplit: HomepagePromoSplitDto | null = null;
 
       for (const feature of features) {
-        if (feature.section === "NEW_ARRIVALS" && feature.product) {
-          newArrivals.push(
-            productCardFromFeature(feature as typeof feature & { product: Product }),
-          );
-        } else if (feature.section === "TOP_STYLES" && feature.product) {
-          topStyles.push(
-            productCardFromFeature(feature as typeof feature & { product: Product }),
-          );
+        if (feature.section === "NEW_ARRIVALS") {
+          if (feature.product) {
+            newArrivals.push(
+              productCardFromFeature(feature as typeof feature & { product: Product }),
+            );
+          } else if (feature.posterUrl) {
+            const category = feature.videoUrl ?? "";
+            newArrivals.push({
+              id: feature.id,
+              featureId: feature.id,
+              sortOrder: feature.sortOrder,
+              productId: "",
+              category,
+              name: feature.caption ?? "New Arrival",
+              href:
+                feature.linkUrl ??
+                (category ? `/collections/${category}` : "/new-arrivals"),
+              image: feature.posterUrl,
+              alt: feature.caption ?? "New Arrival",
+              price: "",
+              metal: "",
+            });
+          }
+        } else if (feature.section === "TOP_STYLES") {
+          if (feature.product) {
+            topStyles.push(
+              productCardFromFeature(feature as typeof feature & { product: Product }),
+            );
+          } else if (feature.posterUrl) {
+            const category = feature.videoUrl ?? "";
+            topStyles.push({
+              id: feature.id,
+              featureId: feature.id,
+              sortOrder: feature.sortOrder,
+              productId: "",
+              category,
+              name: feature.caption ?? "Top Style",
+              href:
+                feature.linkUrl ??
+                (category ? `/collections/${category}` : "/collections"),
+              image: feature.posterUrl,
+              alt: feature.caption ?? "Top Style",
+              price: "",
+              metal: "",
+            });
+          }
         } else if (feature.section === "ELEGANCE_IN_MOTION" && feature.videoUrl) {
           eleganceInMotion.push({
             id: feature.id,
@@ -158,10 +221,49 @@ export async function getPublicHomepage() {
               (feature.product ? `/products/${feature.product.slug}` : "#"),
             linkUrl: feature.linkUrl,
           });
+        } else if (
+          feature.section === "PROMO_SPLIT" &&
+          !promoSplit &&
+          (feature.videoUrl || feature.posterUrl)
+        ) {
+          promoSplit = {
+            id: feature.id,
+            videoUrl: feature.videoUrl,
+            imageUrl: feature.posterUrl,
+            linkUrl: feature.linkUrl,
+            caption: feature.caption,
+          };
+        } else if (feature.posterUrl) {
+          const card: HomepageMediaCardDto = {
+            id: feature.id,
+            featureId: feature.id,
+            image: feature.posterUrl,
+            mobileImage: feature.videoUrl,
+            label: feature.caption ?? "",
+            alt: feature.caption ?? "Featured jewelry",
+            href: feature.linkUrl ?? "/collections",
+            sortOrder: feature.sortOrder,
+          };
+          if (feature.section === "HERO_BANNER") heroBanners.push(card);
+          else if (feature.section === "SHOP_BY_CATEGORY") shopByCategory.push(card);
+          else if (feature.section === "PROMO_BANNER") promoBanners.push(card);
+          else if (feature.section === "SHOP_BY_RECIPIENT") shopByRecipient.push(card);
+          else if (feature.section === "AUDIENCE_COLLECTIONS")
+            audienceCollections.push(card);
         }
       }
 
-      return { newArrivals, topStyles, eleganceInMotion };
+      return {
+        newArrivals,
+        topStyles,
+        eleganceInMotion,
+        promoSplit,
+        heroBanners,
+        shopByCategory,
+        promoBanners,
+        shopByRecipient,
+        audienceCollections,
+      };
     },
   );
 }
@@ -198,23 +300,38 @@ export async function createHomepageFeature(input: {
     if (!input.videoUrl?.trim()) {
       return { error: "VIDEO_REQUIRED" as const };
     }
+  } else if (input.section === "PROMO_SPLIT") {
+    if (!input.videoUrl?.trim() && !input.posterUrl?.trim()) {
+      return { error: "MEDIA_REQUIRED" as const };
+    }
+  } else if (
+    input.section === "HERO_BANNER" ||
+    input.section === "SHOP_BY_CATEGORY" ||
+    input.section === "PROMO_BANNER" ||
+    input.section === "SHOP_BY_RECIPIENT" ||
+    input.section === "AUDIENCE_COLLECTIONS"
+  ) {
+    if (!input.posterUrl?.trim()) {
+      return { error: "IMAGE_REQUIRED" as const };
+    }
   } else {
-    if (!input.productId) {
-      return { error: "PRODUCT_REQUIRED" as const };
-    }
-    const product = await prisma.product.findUnique({ where: { id: input.productId } });
-    if (!product) {
-      return { error: "PRODUCT_NOT_FOUND" as const };
-    }
-    const duplicate = await prisma.homepageFeature.findFirst({
-      where: {
-        section: input.section,
-        productId: input.productId,
-        isActive: true,
-      },
-    });
-    if (duplicate) {
-      return { error: "DUPLICATE_PRODUCT" as const };
+    if (input.productId) {
+      const product = await prisma.product.findUnique({ where: { id: input.productId } });
+      if (!product) {
+        return { error: "PRODUCT_NOT_FOUND" as const };
+      }
+      const duplicate = await prisma.homepageFeature.findFirst({
+        where: {
+          section: input.section,
+          productId: input.productId,
+          isActive: true,
+        },
+      });
+      if (duplicate) {
+        return { error: "DUPLICATE_PRODUCT" as const };
+      }
+    } else if (!input.posterUrl?.trim()) {
+      return { error: "IMAGE_OR_PRODUCT_REQUIRED" as const };
     }
   }
 

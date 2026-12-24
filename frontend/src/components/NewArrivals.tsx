@@ -141,12 +141,16 @@ function ProductCard({ product }: { product: ProductItem }) {
         <p className="text-xs font-normal uppercase tracking-[0.14em] text-zinc-900 sm:text-[13px] lg:text-[11px] lg:tracking-[0.18em]">
           {product.name}
         </p>
-        <p className="text-[11px] font-light tracking-[0.08em] text-zinc-500 sm:text-xs">
-          {product.metal}
-        </p>
-        <p className="text-xs font-normal text-zinc-600 sm:text-sm lg:text-[13px]">
-          {product.price}
-        </p>
+        {product.metal ? (
+          <p className="text-[11px] font-light tracking-[0.08em] text-zinc-500 sm:text-xs">
+            {product.metal}
+          </p>
+        ) : null}
+        {product.price ? (
+          <p className="text-xs font-normal text-zinc-600 sm:text-sm lg:text-[13px]">
+            {product.price}
+          </p>
+        ) : null}
       </div>
     </Link>
   );

@@ -30,7 +30,7 @@ type HeroSlide = {
   editorialPromo?: boolean;
 };
 
-const slides: HeroSlide[] = [
+const defaultSlides: HeroSlide[] = [
   {
     id: "slide-1",
     image:
@@ -60,10 +60,32 @@ const INTERVAL_MS = 6500;
 const btnBase =
   "inline-flex shrink-0 items-center justify-center min-h-11 px-6 py-3 text-center text-xs font-light uppercase leading-snug tracking-[0.15em] transition-opacity sm:min-h-0 sm:px-6 sm:py-2.5 sm:text-[11px] sm:tracking-[0.18em]";
 
-export default function HeroBanner() {
+export type HeroBannerItem = {
+  id: string;
+  image: string;
+  mobileImage?: string | null;
+  label: string;
+  alt: string;
+  href: string;
+};
+
+export default function HeroBanner({ items }: { items?: HeroBannerItem[] }) {
+  const slides: HeroSlide[] =
+    items && items.length > 0
+      ? items.map((item) => ({
+          id: item.id,
+          image: item.image,
+          mobileImage: item.mobileImage || undefined,
+          alt: item.alt || "Featured jewelry",
+          title: item.label || "Luxury Gold Jewellery.",
+          subtitle: "",
+          collectionHref: item.href || "/collections",
+        }))
+      : defaultSlides;
+
   const [index, setIndex] = useState(0);
   const count = slides.length;
-  const current = slides[index];
+  const current = slides[index] ?? slides[0];
 
   const goNext = useCallback(() => {
     setIndex((i) => (i + 1) % count);

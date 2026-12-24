@@ -515,7 +515,16 @@ export async function deleteAdminProduct(id: string) {
   return data.product;
 }
 
-export type HomepageSectionCode = "NEW_ARRIVALS" | "TOP_STYLES" | "ELEGANCE_IN_MOTION";
+export type HomepageSectionCode =
+  | "NEW_ARRIVALS"
+  | "TOP_STYLES"
+  | "ELEGANCE_IN_MOTION"
+  | "PROMO_SPLIT"
+  | "HERO_BANNER"
+  | "SHOP_BY_CATEGORY"
+  | "PROMO_BANNER"
+  | "SHOP_BY_RECIPIENT"
+  | "AUDIENCE_COLLECTIONS";
 
 export type AdminHomepageFeature = {
   id: string;

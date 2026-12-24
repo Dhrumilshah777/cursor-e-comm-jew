@@ -6,52 +6,112 @@ import {
   createAdminHomepageFeature,
   deleteAdminHomepageFeature,
   fetchAdminHomepageFeatures,
-  fetchAdminProducts,
   reorderAdminHomepageFeatures,
+  updateAdminHomepageFeature,
   type AdminHomepageFeature,
-  type AdminProduct,
   type HomepageSectionCode,
 } from "@/lib/adminApi";
 
-const SECTIONS: {
+type SectionMeta = {
   code: HomepageSectionCode;
   title: string;
   description: string;
-}[] = [
+  mode: "card_with_category" | "video" | "promo_split" | "image_card" | "banner";
+  labelPlaceholder?: string;
+  linkPlaceholder?: string;
+};
+
+const SECTIONS: SectionMeta[] = [
   {
-    code: "NEW_ARRIVALS",
-    title: "New Arrivals",
-    description: "Products shown in the homepage New Arrivals carousel.",
+    code: "HERO_BANNER",
+    title: "Hero Banner",
+    description: "Top homepage banner slides. Paste desktop and optional mobile image URLs.",
+    mode: "banner",
+    labelPlaceholder: "Luxury Gold Jewellery.",
+    linkPlaceholder: "/collections",
+  },
+  {
+    code: "SHOP_BY_CATEGORY",
+    title: "Shop By Category",
+    description: "Category cards (Pendants, Bracelets, Rings, Earrings, Mangalsutra, Chains).",
+    mode: "image_card",
+    labelPlaceholder: "Pendants",
+    linkPlaceholder: "/collections/pendants",
   },
   {
     code: "TOP_STYLES",
     title: "Top Styles",
-    description: "Featured products in the Top Styles section.",
+    description: "Filter by category and add image URLs for the Top Styles carousel.",
+    mode: "card_with_category",
+    labelPlaceholder: "Solitaire Ring",
+    linkPlaceholder: "/collections/rings",
+  },
+  {
+    code: "PROMO_BANNER",
+    title: "Promo Banner (Peak Detailing)",
+    description: "Full-width promotional poster below Top Styles.",
+    mode: "banner",
+    labelPlaceholder: "The Art of Peak Detailing",
+    linkPlaceholder: "/collections",
+  },
+  {
+    code: "SHOP_BY_RECIPIENT",
+    title: "The Art of Gifting",
+    description: "Gifting cards (e.g. Gifts for her, Gifts for him).",
+    mode: "image_card",
+    labelPlaceholder: "Gifts for her",
+    linkPlaceholder: "/collections/gifts-for-her",
+  },
+  {
+    code: "NEW_ARRIVALS",
+    title: "New Arrivals",
+    description: "Filter by category and add image URLs for the New Arrivals carousel.",
+    mode: "card_with_category",
+    labelPlaceholder: "New Arrival Piece",
+    linkPlaceholder: "/new-arrivals",
+  },
+  {
+    code: "PROMO_SPLIT",
+    title: "50% Video & 50% Photo Showcase",
+    description:
+      "Left 50% video and right 50% photo below New Arrivals. The first item is shown on the homepage.",
+    mode: "promo_split",
+    labelPlaceholder: "Signature Earrings",
+    linkPlaceholder: "/collections/earrings",
+  },
+  {
+    code: "AUDIENCE_COLLECTIONS",
+    title: "The Collections Edit",
+    description: "Collection cards for Men's, Women's, and Kids collections.",
+    mode: "image_card",
+    labelPlaceholder: "Men's Collection",
+    linkPlaceholder: "/collections/mens",
   },
   {
     code: "ELEGANCE_IN_MOTION",
     title: "Elegance in Motion",
     description: "Up to 4 vertical videos with optional captions and links.",
+    mode: "video",
+    labelPlaceholder: "Reel caption",
+    linkPlaceholder: "/products/slug",
   },
 ];
 
 function SectionBlock({
   section,
   features,
-  products,
   onRefresh,
 }: {
-  section: (typeof SECTIONS)[number];
+  section: SectionMeta;
   features: AdminHomepageFeature[];
-  products: AdminProduct[];
   onRefresh: () => Promise<void>;
 }) {
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [selectedProductId, setSelectedProductId] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [posterUrl, setPosterUrl] = useState("");
   const [caption, setCaption] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,57 +119,73 @@ function SectionBlock({
     .filter((f) => f.section === section.code)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const filteredProducts = products.filter(
-    (p) =>
-      p.isActive &&
-      (!categoryFilter || p.category === categoryFilter) &&
-      !sectionFeatures.some((f) => f.productId === p.id),
-  );
+  const resetForm = () => {
+    setEditingId(null);
+    setCategoryFilter("");
+    setVideoUrl("");
+    setPosterUrl("");
+    setCaption("");
+    setLinkUrl("");
+    setError(null);
+  };
 
-  const handleAddProduct = async () => {
-    if (!selectedProductId) return;
+  const handleSave = async () => {
     setSaving(true);
     setError(null);
     try {
-      await createAdminHomepageFeature({
-        section: section.code,
-        productId: selectedProductId,
-      });
-      setSelectedProductId("");
+      const resolvedLink =
+        linkUrl.trim() ||
+        (section.mode === "card_with_category" && categoryFilter
+          ? `/collections/${categoryFilter}`
+          : "");
+      const resolvedVideoField =
+        section.mode === "card_with_category"
+          ? categoryFilter.trim()
+          : videoUrl.trim();
+
+      if (editingId) {
+        await updateAdminHomepageFeature(editingId, {
+          videoUrl: resolvedVideoField || null,
+          posterUrl: posterUrl.trim() || null,
+          caption: caption.trim() || null,
+          linkUrl: resolvedLink || null,
+        });
+      } else {
+        await createAdminHomepageFeature({
+          section: section.code,
+          videoUrl: resolvedVideoField || undefined,
+          posterUrl: posterUrl.trim() || undefined,
+          caption: caption.trim() || undefined,
+          linkUrl: resolvedLink || undefined,
+        });
+      }
+      resetForm();
       await onRefresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add product");
+      setError(err instanceof Error ? err.message : "Failed to save item");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAddVideo = async () => {
-    setSaving(true);
-    setError(null);
-    try {
-      await createAdminHomepageFeature({
-        section: section.code,
-        videoUrl,
-        posterUrl: posterUrl || undefined,
-        caption: caption || undefined,
-        linkUrl: linkUrl || undefined,
-      });
+  const handleEdit = (feature: AdminHomepageFeature) => {
+    setEditingId(feature.id);
+    if (section.mode === "card_with_category") {
+      setCategoryFilter(feature.videoUrl ?? "");
       setVideoUrl("");
-      setPosterUrl("");
-      setCaption("");
-      setLinkUrl("");
-      await onRefresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add video");
-    } finally {
-      setSaving(false);
+    } else {
+      setVideoUrl(feature.videoUrl ?? "");
     }
+    setPosterUrl(feature.posterUrl ?? "");
+    setCaption(feature.caption ?? "");
+    setLinkUrl(feature.linkUrl ?? "");
+    setError(null);
   };
 
   const handleRemove = async (id: string) => {
     if (!window.confirm("Remove this item from the homepage section?")) return;
     await deleteAdminHomepageFeature(id);
+    if (editingId === id) resetForm();
     await onRefresh();
   };
 
@@ -126,7 +202,20 @@ function SectionBlock({
     await onRefresh();
   };
 
-  const isVideoSection = section.code === "ELEGANCE_IN_MOTION";
+  const canSubmit =
+    section.mode === "video"
+      ? Boolean(videoUrl.trim()) && (Boolean(editingId) || sectionFeatures.length < 4)
+      : section.mode === "promo_split"
+        ? Boolean(videoUrl.trim() || posterUrl.trim())
+        : Boolean(posterUrl.trim());
+
+  const submitLabel = editingId
+    ? "Save changes"
+    : section.mode === "video"
+      ? `Add video (${sectionFeatures.length}/4)`
+      : section.mode === "promo_split"
+        ? "Save 50%-50% showcase"
+        : "Add to section";
 
   return (
     <section className="border border-zinc-200 bg-white">
@@ -138,71 +227,15 @@ function SectionBlock({
       </div>
 
       <div className="space-y-4 px-5 py-4">
-        {isVideoSection ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                Video URL *
-              </span>
-              <input
-                value={videoUrl}
-                onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="https://…mp4 or hosted video URL"
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
-              />
-            </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {section.mode === "card_with_category" ? (
             <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                Poster image URL
-              </span>
-              <input
-                value={posterUrl}
-                onChange={(e) => setPosterUrl(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
-              />
-            </label>
-            <label className="block">
-              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                Link URL
-              </span>
-              <input
-                value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
-                placeholder="/products/slug"
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                Caption
-              </span>
-              <input
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
-              />
-            </label>
-            <button
-              type="button"
-              disabled={saving || !videoUrl.trim() || sectionFeatures.length >= 4}
-              onClick={handleAddVideo}
-              className="sm:col-span-2 cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-white disabled:opacity-50"
-            >
-              Add video ({sectionFeatures.length}/4)
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="block min-w-[160px]">
               <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
                 Category filter
               </span>
               <select
                 value={categoryFilter}
-                onChange={(e) => {
-                  setCategoryFilter(e.target.value);
-                  setSelectedProductId("");
-                }}
+                onChange={(e) => setCategoryFilter(e.target.value)}
                 className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-base font-light"
               >
                 <option value="">All categories</option>
@@ -213,40 +246,115 @@ function SectionBlock({
                 ))}
               </select>
             </label>
-            <label className="block min-w-[220px] flex-1">
+          ) : null}
+
+          {section.mode === "video" || section.mode === "promo_split" ? (
+            <label className="block sm:col-span-2">
               <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
-                Product
+                {section.mode === "promo_split" ? "Left 50% Video URL" : "Video URL *"}
               </span>
-              <select
-                value={selectedProductId}
-                onChange={(e) => setSelectedProductId(e.target.value)}
-                className="mt-1 w-full border border-zinc-300 bg-white px-3 py-2 text-base font-light"
-              >
-                <option value="">Select product…</option>
-                {filteredProducts.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name} · {product.category} · {product.price}
-                  </option>
-                ))}
-              </select>
+              <input
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://ik.imagekit.io/...mp4"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+              />
             </label>
+          ) : null}
+
+          <label
+            className={`block ${
+              section.mode === "image_card" || section.mode === "banner"
+                ? "sm:col-span-2"
+                : ""
+            }`}
+          >
+            <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              {section.mode === "video"
+                ? "Poster image URL"
+                : section.mode === "promo_split"
+                  ? "Right 50% Photo URL"
+                  : section.mode === "banner"
+                    ? "Desktop Image URL *"
+                    : "Image URL *"}
+            </span>
+            <input
+              value={posterUrl}
+              onChange={(e) => setPosterUrl(e.target.value)}
+              placeholder="https://ik.imagekit.io/..."
+              className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+            />
+          </label>
+
+          {section.mode === "banner" ? (
+            <label className="block sm:col-span-2">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                Mobile Image URL (optional)
+              </span>
+              <input
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://ik.imagekit.io/... (falls back to desktop image)"
+                className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+              />
+            </label>
+          ) : null}
+
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              {section.mode === "video"
+                ? "Caption"
+                : section.mode === "promo_split"
+                  ? "Right Photo Label"
+                  : "Title / Label"}
+            </span>
+            <input
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              placeholder={section.labelPlaceholder}
+              className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+              {section.mode === "promo_split" ? "Right Photo Link URL" : "Link URL"}
+            </span>
+            <input
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder={section.linkPlaceholder}
+              className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+            />
+          </label>
+
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
             <button
               type="button"
-              disabled={saving || !selectedProductId}
-              onClick={handleAddProduct}
-              className="cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-white disabled:opacity-50"
+              disabled={saving || !canSubmit}
+              onClick={handleSave}
+              className="flex-1 cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-white disabled:opacity-50"
             >
-              Add to section
+              {submitLabel}
             </button>
+            {editingId ? (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="cursor-pointer border border-zinc-300 px-4 py-2.5 text-[10px] uppercase tracking-[0.16em] text-zinc-700"
+              >
+                Cancel
+              </button>
+            ) : null}
           </div>
-        )}
+        </div>
 
         {error ? <p className="text-sm font-light text-red-700">{error}</p> : null}
 
         <ul className="divide-y divide-zinc-100 border border-zinc-100">
           {sectionFeatures.length === 0 ? (
             <li className="px-4 py-6 text-sm font-light text-zinc-500">
-              No items yet. Add products or videos above.
+              No items yet. Add image or video URLs above.
             </li>
           ) : (
             sectionFeatures.map((feature, index) => (
@@ -254,7 +362,7 @@ function SectionBlock({
                 key={feature.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 space-y-0.5">
                   {feature.product ? (
                     <p className="text-sm font-light text-zinc-900">
                       {feature.product.name}{" "}
@@ -262,13 +370,52 @@ function SectionBlock({
                         · {feature.product.category} · {feature.product.price}
                       </span>
                     </p>
-                  ) : (
-                    <p className="text-sm font-light text-zinc-900">
+                  ) : section.mode === "promo_split" ? (
+                    <>
+                      <p className="truncate text-sm font-light text-zinc-900">
+                        <span className="text-zinc-500">Video:</span>{" "}
+                        {feature.videoUrl ?? "Default"}
+                      </p>
+                      <p className="truncate text-sm font-light text-zinc-900">
+                        <span className="text-zinc-500">Photo:</span>{" "}
+                        {feature.posterUrl ?? "Default"}
+                      </p>
+                      {feature.caption || feature.linkUrl ? (
+                        <p className="truncate text-xs text-zinc-500">
+                          {feature.caption ?? "Signature Earrings"} ·{" "}
+                          {feature.linkUrl ?? "/collections/earrings"}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : section.mode === "video" ? (
+                    <p className="truncate text-sm font-light text-zinc-900">
                       Video · {feature.caption ?? feature.videoUrl}
                     </p>
+                  ) : (
+                    <>
+                      <p className="truncate text-sm font-light text-zinc-900">
+                        {feature.caption || "Untitled"}{" "}
+                        {section.mode === "card_with_category" && feature.videoUrl ? (
+                          <span className="text-zinc-500">· {feature.videoUrl}</span>
+                        ) : null}
+                      </p>
+                      <p className="truncate text-xs text-zinc-500">
+                        {feature.posterUrl}
+                        {feature.linkUrl ? ` → ${feature.linkUrl}` : ""}
+                      </p>
+                    </>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {!feature.product ? (
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(feature)}
+                      className="cursor-pointer border border-zinc-300 px-2 py-1 text-[10px] uppercase tracking-[0.12em]"
+                    >
+                      Edit
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => move(index, -1)}
@@ -304,7 +451,6 @@ function SectionBlock({
 
 export default function AdminHomepagePanel() {
   const [features, setFeatures] = useState<AdminHomepageFeature[]>([]);
-  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -312,12 +458,8 @@ export default function AdminHomepagePanel() {
     setLoading(true);
     setError(null);
     try {
-      const [nextFeatures, nextProducts] = await Promise.all([
-        fetchAdminHomepageFeatures(),
-        fetchAdminProducts(),
-      ]);
+      const nextFeatures = await fetchAdminHomepageFeatures();
       setFeatures(nextFeatures);
-      setProducts(nextProducts);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load homepage settings");
     } finally {
@@ -344,7 +486,6 @@ export default function AdminHomepagePanel() {
           key={section.code}
           section={section}
           features={features}
-          products={products}
           onRefresh={refresh}
         />
       ))}

@@ -120,12 +120,16 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
         <p className="text-xs font-normal uppercase tracking-[0.14em] text-zinc-900 sm:text-[13px] lg:tracking-[0.18em]">
           {product.name}
         </p>
-        <p className="text-[11px] font-light tracking-[0.08em] text-zinc-500 sm:text-xs">
-          {product.metal}
-        </p>
-        <p className="text-xs font-normal text-zinc-600 sm:text-sm">
-          {product.price}
-        </p>
+        {product.metal ? (
+          <p className="text-[11px] font-light tracking-[0.08em] text-zinc-500 sm:text-xs">
+            {product.metal}
+          </p>
+        ) : null}
+        {product.price ? (
+          <p className="text-xs font-normal text-zinc-600 sm:text-sm">
+            {product.price}
+          </p>
+        ) : null}
       </div>
     </Link>
   );
@@ -144,10 +148,12 @@ export default function TopStyles({
 
   const normalizedItems = useMemo(
     () =>
-      items.map((item, index) => {
-        const overrideImage = TOP_STYLE_IMAGE_OVERRIDES[index];
-        return overrideImage ? { ...item, image: overrideImage } : item;
-      }),
+      items === products
+        ? items.map((item, index) => {
+            const overrideImage = TOP_STYLE_IMAGE_OVERRIDES[index];
+            return overrideImage ? { ...item, image: overrideImage } : item;
+          })
+        : items,
     [items],
   );
 
