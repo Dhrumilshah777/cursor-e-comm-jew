@@ -12,11 +12,122 @@ import {
   type HomepageSectionCode,
 } from "@/lib/adminApi";
 
+type SlotTemplate = {
+  slotTitle: string;
+  image: string;
+  mobileImage?: string;
+  caption: string;
+  linkUrl: string;
+};
+
+const FIXED_SLOTS: Partial<Record<HomepageSectionCode, SlotTemplate[]>> = {
+  HERO_BANNER: [
+    {
+      slotTitle: "Slide 1",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/no%20face%20desktop%20banner.png",
+      mobileImage: "",
+      caption: "10% OFF — ON YOUR FIRST PURCHASE",
+      linkUrl: "/collections",
+    },
+    {
+      slotTitle: "Slide 2",
+      image:
+        "https://i.pinimg.com/1200x/6d/61/ed/6d61edaa4a69a1d21635f172eb548361.jpg",
+      mobileImage: "",
+      caption: "Luxury Gold Jewellery. Designed for Everyday Elegance.",
+      linkUrl: "/new-arrivals",
+    },
+  ],
+  SHOP_BY_CATEGORY: [
+    {
+      slotTitle: "Pendants",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Pendant-Shop-Category.png",
+      caption: "Pendants",
+      linkUrl: "/collections/pendants",
+    },
+    {
+      slotTitle: "Bracelets",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Bracelet-Shop-By-Category.png",
+      caption: "Bracelets",
+      linkUrl: "/collections/bracelets",
+    },
+    {
+      slotTitle: "Rings",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Single-Solitaire-Shop-By-Category.webp",
+      caption: "Rings",
+      linkUrl: "/collections/rings",
+    },
+    {
+      slotTitle: "Earrings",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/earrings-shop-by-category.png",
+      caption: "Earrings",
+      linkUrl: "/collections/earrings",
+    },
+    {
+      slotTitle: "Mangalsutra",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Mangalsutra-Shop-By-Category.png?updatedAt=1797326366985",
+      caption: "Mangalsutra",
+      linkUrl: "/collections/mangalsutra",
+    },
+    {
+      slotTitle: "Chains",
+      image: "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/Chain-SBYC.jpg",
+      caption: "Chains",
+      linkUrl: "/collections/necklaces",
+    },
+  ],
+  SHOP_BY_RECIPIENT: [
+    {
+      slotTitle: "Gifts for her",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/gift-for-her.png",
+      caption: "Gifts for her",
+      linkUrl: "/collections/gifts-for-her",
+    },
+    {
+      slotTitle: "Gifts for him",
+      image:
+        "https://ik.imagekit.io/dqel2bwws/Jewelry%20Images/gift-for-him.png",
+      caption: "Gifts for him",
+      linkUrl: "/collections/gifts-for-him",
+    },
+  ],
+  AUDIENCE_COLLECTIONS: [
+    {
+      slotTitle: "Men's Collection",
+      image:
+        "https://i.pinimg.com/1200x/68/03/68/680368afb5ddc5a9759a847ad600afaa.jpg",
+      caption: "Men's Collection",
+      linkUrl: "/collections/mens",
+    },
+    {
+      slotTitle: "Women's Collection",
+      image:
+        "https://i.pinimg.com/736x/57/21/fc/5721fc3ccfc5381ff09c753bc11692d1.jpg",
+      caption: "Women's Collection",
+      linkUrl: "/collections/womens",
+    },
+    {
+      slotTitle: "Kids Collection",
+      image:
+        "https://i.pinimg.com/1200x/89/46/14/8946149ece712e63fd4cd89e3d051dbc.jpg",
+      caption: "Kids Collection",
+      linkUrl: "/collections/kids",
+    },
+  ],
+};
+
 type SectionMeta = {
   code: HomepageSectionCode;
   title: string;
   description: string;
-  mode: "card_with_category" | "video" | "promo_split" | "image_card" | "banner";
+  mode: "fixed_slots" | "card_with_category" | "video" | "promo_split" | "banner";
   labelPlaceholder?: string;
   linkPlaceholder?: string;
 };
@@ -24,19 +135,15 @@ type SectionMeta = {
 const SECTIONS: SectionMeta[] = [
   {
     code: "HERO_BANNER",
-    title: "Hero Banner",
-    description: "Top homepage banner slides. Paste desktop and optional mobile image URLs.",
-    mode: "banner",
-    labelPlaceholder: "Luxury Gold Jewellery.",
-    linkPlaceholder: "/collections",
+    title: "Hero Banner (2 Slides)",
+    description: "Edit Slide 1 and Slide 2 image URLs, titles, and links individually.",
+    mode: "fixed_slots",
   },
   {
     code: "SHOP_BY_CATEGORY",
     title: "Shop By Category",
-    description: "Category cards (Pendants, Bracelets, Rings, Earrings, Mangalsutra, Chains).",
-    mode: "image_card",
-    labelPlaceholder: "Pendants",
-    linkPlaceholder: "/collections/pendants",
+    description: "Edit each category's image URL, label, and link individually.",
+    mode: "fixed_slots",
   },
   {
     code: "TOP_STYLES",
@@ -57,10 +164,8 @@ const SECTIONS: SectionMeta[] = [
   {
     code: "SHOP_BY_RECIPIENT",
     title: "The Art of Gifting",
-    description: "Gifting cards (e.g. Gifts for her, Gifts for him).",
-    mode: "image_card",
-    labelPlaceholder: "Gifts for her",
-    linkPlaceholder: "/collections/gifts-for-her",
+    description: "Edit Gifts for her and Gifts for him image URLs and links.",
+    mode: "fixed_slots",
   },
   {
     code: "NEW_ARRIVALS",
@@ -82,10 +187,8 @@ const SECTIONS: SectionMeta[] = [
   {
     code: "AUDIENCE_COLLECTIONS",
     title: "The Collections Edit",
-    description: "Collection cards for Men's, Women's, and Kids collections.",
-    mode: "image_card",
-    labelPlaceholder: "Men's Collection",
-    linkPlaceholder: "/collections/mens",
+    description: "Edit Men's, Women's, and Kids collection image URLs and links.",
+    mode: "fixed_slots",
   },
   {
     code: "ELEGANCE_IN_MOTION",
@@ -96,6 +199,249 @@ const SECTIONS: SectionMeta[] = [
     linkPlaceholder: "/products/slug",
   },
 ];
+
+type SlotDraft = {
+  featureId: string | null;
+  slotTitle: string;
+  image: string;
+  mobileImage: string;
+  caption: string;
+  linkUrl: string;
+};
+
+function buildSlotDrafts(
+  templates: SlotTemplate[],
+  sectionFeatures: AdminHomepageFeature[],
+): SlotDraft[] {
+  const usedIds = new Set<string>();
+  return templates.map((tpl, idx) => {
+    const matched =
+      sectionFeatures.find(
+        (f) =>
+          !usedIds.has(f.id) &&
+          (f.linkUrl === tpl.linkUrl ||
+            f.caption?.toLowerCase() === tpl.caption.toLowerCase()),
+      ) ??
+      sectionFeatures.find((f, fIdx) => !usedIds.has(f.id) && fIdx === idx) ??
+      null;
+
+    if (matched) usedIds.add(matched.id);
+
+    return {
+      featureId: matched?.id ?? null,
+      slotTitle: tpl.slotTitle,
+      image: matched?.posterUrl ?? tpl.image,
+      mobileImage: matched?.videoUrl ?? tpl.mobileImage ?? "",
+      caption: matched?.caption ?? tpl.caption,
+      linkUrl: matched?.linkUrl ?? tpl.linkUrl,
+    };
+  });
+}
+
+function FixedSlotSectionBlock({
+  section,
+  templates,
+  features,
+  onRefresh,
+}: {
+  section: SectionMeta;
+  templates: SlotTemplate[];
+  features: AdminHomepageFeature[];
+  onRefresh: () => Promise<void>;
+}) {
+  const sectionFeatures = features
+    .filter((f) => f.section === section.code)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const [drafts, setDrafts] = useState<SlotDraft[]>(() =>
+    buildSlotDrafts(templates, sectionFeatures),
+  );
+  const [savingIndex, setSavingIndex] = useState<number | "all" | null>(null);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDrafts(buildSlotDrafts(templates, sectionFeatures));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [features, section.code]);
+
+  const updateDraft = (
+    idx: number,
+    field: keyof Omit<SlotDraft, "featureId" | "slotTitle">,
+    value: string,
+  ) => {
+    setDrafts((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item)),
+    );
+    setSavedMessage(null);
+  };
+
+  const persistSlots = async (targetIdx: number | "all") => {
+    setSavingIndex(targetIdx);
+    setError(null);
+    setSavedMessage(null);
+    try {
+      // Save every slot that is either targeted or not yet in DB so partial saves never drop sibling cards.
+      for (let i = 0; i < drafts.length; i++) {
+        const d = drafts[i]!;
+        const shouldSave =
+          targetIdx === "all" || i === targetIdx || !d.featureId;
+        if (!shouldSave) continue;
+        if (!d.image.trim()) {
+          throw new Error(`Image URL is required for ${d.slotTitle}`);
+        }
+        const payload = {
+          posterUrl: d.image.trim(),
+          videoUrl:
+            section.code === "HERO_BANNER" ? d.mobileImage.trim() || null : null,
+          caption: d.caption.trim() || d.slotTitle,
+          linkUrl: d.linkUrl.trim() || "/collections",
+        };
+        if (d.featureId) {
+          await updateAdminHomepageFeature(d.featureId, payload);
+        } else {
+          await createAdminHomepageFeature({
+            section: section.code,
+            posterUrl: payload.posterUrl,
+            videoUrl: payload.videoUrl ?? undefined,
+            caption: payload.caption,
+            linkUrl: payload.linkUrl,
+          });
+        }
+      }
+      await onRefresh();
+      setSavedMessage(
+        targetIdx === "all"
+          ? "All items saved."
+          : `${drafts[targetIdx]?.slotTitle ?? "Item"} saved.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save section");
+    } finally {
+      setSavingIndex(null);
+    }
+  };
+
+  const isHero = section.code === "HERO_BANNER";
+
+  return (
+    <section className="border border-zinc-200 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+        <div>
+          <h3 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
+            {section.title}
+          </h3>
+          <p className="mt-1 text-sm font-light text-zinc-600">
+            {section.description}
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={savingIndex !== null}
+          onClick={() => persistSlots("all")}
+          className="cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-white disabled:opacity-50"
+        >
+          {savingIndex === "all" ? "Saving…" : "Save all"}
+        </button>
+      </div>
+
+      <div className="divide-y divide-zinc-100 px-5">
+        {drafts.map((draft, idx) => (
+          <div key={draft.slotTitle} className="space-y-3 py-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {draft.image ? (
+                  <img
+                    src={draft.image}
+                    alt={draft.slotTitle}
+                    className="h-11 w-11 shrink-0 border border-zinc-200 object-cover bg-zinc-100"
+                  />
+                ) : null}
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-900">
+                    {draft.slotTitle}
+                  </p>
+                  <p className="text-[11px] font-light text-zinc-500">
+                    {draft.featureId ? "Saved in database" : "Using default"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={savingIndex !== null}
+                onClick={() => persistSlots(idx)}
+                className="cursor-pointer border border-zinc-900 px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] text-zinc-900 transition hover:bg-zinc-900 hover:text-white disabled:opacity-50"
+              >
+                {savingIndex === idx ? "Saving…" : "Save"}
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                  {isHero ? "Desktop Image URL *" : "Image URL *"}
+                </span>
+                <input
+                  value={draft.image}
+                  onChange={(e) => updateDraft(idx, "image", e.target.value)}
+                  placeholder="https://ik.imagekit.io/..."
+                  className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+                />
+              </label>
+
+              {isHero ? (
+                <label className="block sm:col-span-2">
+                  <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                    Mobile Image URL (optional)
+                  </span>
+                  <input
+                    value={draft.mobileImage}
+                    onChange={(e) =>
+                      updateDraft(idx, "mobileImage", e.target.value)
+                    }
+                    placeholder="https://ik.imagekit.io/... (optional)"
+                    className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+                  />
+                </label>
+              ) : null}
+
+              <label className="block">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                  {isHero ? "Slide Title" : "Label"}
+                </span>
+                <input
+                  value={draft.caption}
+                  onChange={(e) => updateDraft(idx, "caption", e.target.value)}
+                  className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                  Link URL
+                </span>
+                <input
+                  value={draft.linkUrl}
+                  onChange={(e) => updateDraft(idx, "linkUrl", e.target.value)}
+                  className="mt-1 w-full border border-zinc-300 px-3 py-2 text-base font-light"
+                />
+              </label>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {error ? (
+        <p className="px-5 pb-4 text-sm font-light text-red-700">{error}</p>
+      ) : null}
+      {savedMessage ? (
+        <p className="px-5 pb-4 text-sm font-light text-emerald-700">
+          {savedMessage}
+        </p>
+      ) : null}
+    </section>
+  );
+}
 
 function SectionBlock({
   section,
@@ -263,11 +609,7 @@ function SectionBlock({
           ) : null}
 
           <label
-            className={`block ${
-              section.mode === "image_card" || section.mode === "banner"
-                ? "sm:col-span-2"
-                : ""
-            }`}
+            className={`block ${section.mode === "banner" ? "sm:col-span-2" : ""}`}
           >
             <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
               {section.mode === "video"
@@ -481,14 +823,28 @@ export default function AdminHomepagePanel() {
 
   return (
     <div className="space-y-8">
-      {SECTIONS.map((section) => (
-        <SectionBlock
-          key={section.code}
-          section={section}
-          features={features}
-          onRefresh={refresh}
-        />
-      ))}
+      {SECTIONS.map((section) => {
+        const templates = FIXED_SLOTS[section.code];
+        if (section.mode === "fixed_slots" && templates) {
+          return (
+            <FixedSlotSectionBlock
+              key={section.code}
+              section={section}
+              templates={templates}
+              features={features}
+              onRefresh={refresh}
+            />
+          );
+        }
+        return (
+          <SectionBlock
+            key={section.code}
+            section={section}
+            features={features}
+            onRefresh={refresh}
+          />
+        );
+      })}
     </div>
   );
 }
