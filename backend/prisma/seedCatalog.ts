@@ -87,6 +87,7 @@ export async function seedCatalogProducts() {
         makingChargeKind: toMakingChargeKind(product.makingCharge.type),
         makingChargeValue: product.makingCharge.value,
         gstPercent: product.gstPercent,
+        stockCount: 10,
       },
     });
   }

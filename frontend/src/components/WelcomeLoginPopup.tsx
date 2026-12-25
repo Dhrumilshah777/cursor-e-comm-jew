@@ -142,7 +142,7 @@ export default function WelcomeLoginPopup() {
 
   return (
     <div
-      className={`${jost.className} fixed inset-0 z-[100] flex items-center justify-center p-4`}
+      className={`${jost.className} fixed inset-0 z-[100] flex items-end justify-center p-0 md:items-center md:p-4`}
       role="presentation"
     >
       <button
@@ -156,7 +156,7 @@ export default function WelcomeLoginPopup() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="welcome-login-title"
-        className="relative z-10 grid w-full max-w-3xl overflow-hidden bg-white shadow-2xl md:grid-cols-[45%_55%]"
+        className="animate-slide-up-mobile relative z-10 grid max-h-[90dvh] w-full max-w-3xl overflow-y-auto bg-white shadow-2xl md:max-h-none md:grid-cols-[45%_55%] md:overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <button
