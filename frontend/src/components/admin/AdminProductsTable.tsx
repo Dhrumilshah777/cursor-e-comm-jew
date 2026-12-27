@@ -8,6 +8,7 @@ import {
   bulkImportAdminProducts,
   deleteAdminProduct,
   fetchAdminProducts,
+  importGoogleSheetAdminProducts,
   type AdminProduct,
   type AdminProductPayload,
   type BulkImportResult,
@@ -42,6 +43,7 @@ export default function AdminProductsTable() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [sheetUrl, setSheetUrl] = useState("");
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<BulkImportResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -82,7 +84,7 @@ export default function AdminProductsTable() {
     }
   };
 
-  const handleExcelUpload = async (
+  const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = event.target.files?.[0];
@@ -98,7 +100,7 @@ export default function AdminProductsTable() {
       const workbook = XLSX.read(buffer, { type: "array" });
       const firstSheet = workbook.SheetNames[0];
       if (!firstSheet) {
-        throw new Error("The Excel file has no sheets.");
+        throw new Error("The spreadsheet has no sheets.");
       }
 
       const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
@@ -107,72 +109,69 @@ export default function AdminProductsTable() {
       );
 
       if (rawRows.length === 0) {
-        throw new Error("The Excel sheet is empty.");
+        throw new Error("The spreadsheet is empty.");
       }
 
-      const payload: Partial<AdminProductPayload>[] = rawRows.map((row) => ({
-        name: String(row.name ?? "").trim(),
-        slug: String(row.slug ?? "").trim() || undefined,
-        sku: String(row.sku ?? "").trim() || undefined,
-        category: String(row.category ?? "").trim(),
-        metal: String(row.metal ?? "Yellow Gold").trim(),
-        purity: String(row.purity ?? "18KT").trim(),
-        weightGrams: Number(row.weightGrams || 1),
-        image: String(row.image ?? "").trim(),
-        alt: String(row.alt ?? row.name ?? "").trim(),
-        gallery: parseGallery(row.gallery),
-        description: String(row.description ?? "").trim(),
-        makingChargeKind: "PERCENTAGE",
-        makingChargeValue:
-          row.makingChargeValue !== "" ? Number(row.makingChargeValue) : 0.1,
-        gstPercent: row.gstPercent !== "" ? Number(row.gstPercent) : 3,
-        stockCount: row.stockCount !== "" ? Number(row.stockCount) : 1,
-        lowStockThreshold:
-          row.lowStockThreshold !== "" ? Number(row.lowStockThreshold) : 2,
-        bothMenAndWomen: parseBool(row.bothMenAndWomen, false),
-        isActive: parseBool(row.isActive, true),
-        ringSize: String(row.ringSize ?? "").trim() || undefined,
-      }));
+      const payload: Partial<AdminProductPayload>[] = rawRows.map((row) => {
+        const image = String(row.image ?? "").trim();
+        const extraGallery = parseGallery(row.gallery).filter((u) => u !== image);
+        return {
+          name: String(row.name ?? "").trim(),
+          slug: String(row.slug ?? "").trim() || undefined,
+          sku: String(row.sku ?? "").trim() || undefined,
+          category: String(row.category ?? "").trim(),
+          metal: String(row.metal ?? "Yellow Gold").trim(),
+          purity: String(row.purity ?? "18KT").trim(),
+          weightGrams: Number(row.weightGrams || 1),
+          image,
+          alt: String(row.alt ?? row.name ?? "").trim(),
+          gallery: image ? [image, ...extraGallery] : extraGallery,
+          description: String(row.description ?? "").trim(),
+          makingChargeKind: "PERCENTAGE",
+          makingChargeValue:
+            row.makingChargeValue !== "" ? Number(row.makingChargeValue) : 0.1,
+          gstPercent: row.gstPercent !== "" ? Number(row.gstPercent) : 3,
+          stockCount: row.stockCount !== "" ? Number(row.stockCount) : 1,
+          lowStockThreshold:
+            row.lowStockThreshold !== "" ? Number(row.lowStockThreshold) : 2,
+          bothMenAndWomen: parseBool(row.bothMenAndWomen, false),
+          isActive: parseBool(row.isActive, true),
+          ringSize: String(row.ringSize ?? "").trim() || undefined,
+        };
+      });
 
       const result = await bulkImportAdminProducts(payload);
       setImportResult(result);
       await load();
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : "Failed to import Excel file",
+        err instanceof Error ? err.message : "Failed to import .xlsx file",
       );
     } finally {
       setImporting(false);
     }
   };
 
-  const handleDownloadSample = () => {
-    const sample = [
-      {
-        name: "Royal Solitaire Ring",
-        category: "mens-rings",
-        metal: "Yellow Gold",
-        purity: "18KT",
-        weightGrams: 4.25,
-        makingChargeValue: 0.1,
-        gstPercent: 3,
-        stockCount: 5,
-        lowStockThreshold: 2,
-        bothMenAndWomen: false,
-        isActive: true,
-        image: "https://ik.imagekit.io/your-image.png",
-        alt: "Royal Solitaire Ring",
-        gallery: "",
-        description: "Handcrafted 18KT gold ring.",
-        slug: "",
-        sku: "",
-        ringSize: "",
-      },
-    ];
-    const ws = XLSX.utils.json_to_sheet(sample);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Products");
-    XLSX.writeFile(wb, "products-template.xlsx");
+  const handleGoogleSheetImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = sheetUrl.trim();
+    if (!trimmed) return;
+
+    setActionError(null);
+    setImportResult(null);
+    setImporting(true);
+
+    try {
+      const result = await importGoogleSheetAdminProducts(trimmed);
+      setImportResult(result);
+      await load();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to import Google Sheet",
+      );
+    } finally {
+      setImporting(false);
+    }
   };
 
   if (loading) return <p className="text-sm font-light text-zinc-500">Loading products…</p>;
@@ -201,23 +200,16 @@ export default function AdminProductsTable() {
             ref={fileInputRef}
             type="file"
             accept=".xlsx,.xls,.csv"
-            onChange={handleExcelUpload}
+            onChange={handleFileUpload}
             className="hidden"
           />
-          <button
-            type="button"
-            onClick={handleDownloadSample}
-            className="cursor-pointer border border-zinc-300 bg-white px-4 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-700 transition hover:bg-zinc-50"
-          >
-            Sample Excel
-          </button>
           <button
             type="button"
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
             className="cursor-pointer border border-zinc-900 bg-white px-4 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-900 transition hover:bg-zinc-50 disabled:opacity-50"
           >
-            {importing ? "Uploading…" : "Upload Excel"}
+            {importing ? "Uploading…" : "Upload .xlsx"}
           </button>
           <Link
             href={
@@ -232,10 +224,31 @@ export default function AdminProductsTable() {
         </div>
       </div>
 
+      <form
+        onSubmit={handleGoogleSheetImport}
+        className="flex flex-wrap items-center gap-2 border border-zinc-200 bg-white p-3"
+      >
+        <input
+          type="url"
+          value={sheetUrl}
+          onChange={(e) => setSheetUrl(e.target.value)}
+          placeholder="Paste Google Sheet URL (Share → Anyone with the link: Viewer)"
+          className="min-w-[260px] flex-1 border border-zinc-300 bg-white px-3 py-2 text-base font-light text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+          required
+        />
+        <button
+          type="submit"
+          disabled={importing || !sheetUrl.trim()}
+          className="cursor-pointer border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-white transition hover:bg-zinc-800 disabled:opacity-50"
+        >
+          {importing ? "Importing…" : "Import Google Sheet"}
+        </button>
+      </form>
+
       {importResult ? (
         <div className="border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-light text-zinc-800 space-y-2">
           <p>
-            Excel import complete: <strong>{importResult.created}</strong> added,{" "}
+            Google Sheet import complete: <strong>{importResult.created}</strong> added,{" "}
             <strong>{importResult.skipped}</strong> skipped (duplicate slug),{" "}
             <strong>{importResult.failed}</strong> failed.
           </p>

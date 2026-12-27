@@ -286,7 +286,7 @@ export default function AdminProductForm({
             </Field>
           ) : (
             <p className="text-sm font-light text-zinc-600 sm:col-span-2">
-              SKU will be generated automatically when you save (e.g. JL-RI0073).
+              SKU will be generated automatically when you save (e.g. AO-21-3481).
             </p>
           )}
           <Field label="Category">

@@ -537,6 +537,13 @@ export async function bulkImportAdminProducts(
   });
 }
 
+export async function importGoogleSheetAdminProducts(sheetUrl: string) {
+  return adminFetch<BulkImportResult>("/api/admin/products/import-sheet", {
+    method: "POST",
+    body: JSON.stringify({ sheetUrl }),
+  });
+}
+
 export type HomepageSectionCode =
   | "NEW_ARRIVALS"
   | "TOP_STYLES"

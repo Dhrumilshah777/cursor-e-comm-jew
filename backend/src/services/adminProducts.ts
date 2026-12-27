@@ -326,3 +326,135 @@ export async function bulkImportAdminProducts(items: AdminProductInput[]) {
     errors: errors.slice(0, 50),
   };
 }
+
+function parseCsvRecords(csv: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csv.length; i++) {
+    const ch = csv[i]!;
+    const next = csv[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\r" && next === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+      i++;
+    } else if (ch === "\n" || ch === "\r") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  if (rows.length < 2) return [];
+  const headers = rows[0]!.map((h) => h.trim());
+  const records: Record<string, string>[] = [];
+
+  for (let r = 1; r < rows.length; r++) {
+    const values = rows[r]!;
+    if (values.every((v) => !v.trim())) continue;
+    const obj: Record<string, string> = {};
+    for (let c = 0; c < headers.length; c++) {
+      const key = headers[c];
+      if (key) obj[key] = values[c] ?? "";
+    }
+    records.push(obj);
+  }
+  return records;
+}
+
+function parseBoolValue(value: string | undefined, fallback: boolean): boolean {
+  if (!value) return fallback;
+  const v = value.trim().toLowerCase();
+  if (["true", "yes", "1", "y"].includes(v)) return true;
+  if (["false", "no", "0", "n"].includes(v)) return false;
+  return fallback;
+}
+
+export async function importGoogleSheetAdminProducts(sheetUrl: string) {
+  const idMatch = sheetUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (!idMatch?.[1]) {
+    throw new Error(
+      "Invalid Google Sheets URL. Expected a link containing /spreadsheets/d/<ID>.",
+    );
+  }
+  const sheetId = idMatch[1];
+  const gidMatch = sheetUrl.match(/[?#&]gid=(\d+)/);
+  const gid = gidMatch?.[1] ?? "0";
+  const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+
+  const response = await fetch(exportUrl, { redirect: "follow" });
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!response.ok || contentType.includes("text/html")) {
+    throw new Error(
+      "Could not access Google Sheet. Set Share → General access to 'Anyone with the link (Viewer)'.",
+    );
+  }
+
+  const csvText = await response.text();
+  const rawRows = parseCsvRecords(csvText);
+  if (rawRows.length === 0) {
+    throw new Error("The Google Sheet has no product rows.");
+  }
+
+  const products: AdminProductInput[] = rawRows.map((row) => {
+    const image = (row.image ?? "").trim();
+    const extraGallery = (row.gallery ?? "")
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter((u) => u && u !== image);
+
+    return {
+      name: (row.name ?? "").trim(),
+      slug: (row.slug ?? "").trim(),
+      sku: (row.sku ?? "").trim() || undefined,
+      category: (row.category ?? "").trim(),
+      metal: (row.metal ?? "Yellow Gold").trim() || "Yellow Gold",
+      purity: (row.purity ?? "18KT").trim() || "18KT",
+      weightGrams: row.weightGrams ? Number(row.weightGrams) : 1,
+      image,
+      alt: (row.alt ?? row.name ?? "").trim(),
+      gallery: image ? [image, ...extraGallery] : extraGallery,
+      description: (row.description ?? "").trim(),
+      makingChargeKind: "PERCENTAGE",
+      makingChargeValue: row.makingChargeValue ? Number(row.makingChargeValue) : 0.1,
+      gstPercent: row.gstPercent ? Number(row.gstPercent) : 3,
+      stockCount: row.stockCount ? Number(row.stockCount) : 1,
+      lowStockThreshold: row.lowStockThreshold ? Number(row.lowStockThreshold) : 2,
+      bothMenAndWomen: parseBoolValue(row.bothMenAndWomen, false),
+      isActive: parseBoolValue(row.isActive, true),
+      ringSize: (row.ringSize ?? "").trim() || undefined,
+    };
+  });
+
+  return bulkImportAdminProducts(products);
+}

@@ -5,6 +5,7 @@ import {
   createAdminProduct,
   deleteAdminProduct,
   getAdminProductById,
+  importGoogleSheetAdminProducts,
   listAdminProducts,
   updateAdminProduct,
 } from "../../services/adminProducts.js";
@@ -35,6 +36,24 @@ adminProductsRouter.get("/:id", async (req, res) => {
   } catch (error) {
     console.error(`GET /api/admin/products/${req.params.id} failed:`, error);
     res.status(500).json({ error: "Failed to load product" });
+  }
+});
+
+adminProductsRouter.post("/import-sheet", async (req, res) => {
+  const sheetUrl = typeof req.body?.sheetUrl === "string" ? req.body.sheetUrl.trim() : "";
+  if (!sheetUrl) {
+    res.status(400).json({ error: "Google Sheet URL is required" });
+    return;
+  }
+
+  try {
+    const result = await importGoogleSheetAdminProducts(sheetUrl);
+    res.json(result);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to import Google Sheet";
+    console.error("POST /api/admin/products/import-sheet failed:", error);
+    res.status(400).json({ error: message });
   }
 });
 
