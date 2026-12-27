@@ -129,7 +129,7 @@ export default function AdminProductsTable() {
           description: String(row.description ?? "").trim(),
           makingChargeKind: "PERCENTAGE",
           makingChargeValue:
-            row.makingChargeValue !== "" ? Number(row.makingChargeValue) : 0.1,
+            row.makingChargeValue !== "" ? Number(row.makingChargeValue) : 7,
           gstPercent: row.gstPercent !== "" ? Number(row.gstPercent) : 3,
           stockCount: row.stockCount !== "" ? Number(row.stockCount) : 1,
           lowStockThreshold:
@@ -160,9 +160,9 @@ export default function AdminProductsTable() {
         metal: "Yellow Gold",
         purity: "18KT",
         weightGrams: 4.25,
-        makingChargeValue: 0.1,
+        makingChargeValue: 7,
         gstPercent: 3,
-        stockCount: 5,
+        stockCount: 1,
         lowStockThreshold: 2,
         bothMenAndWomen: false,
         isActive: true,

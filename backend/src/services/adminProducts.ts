@@ -53,7 +53,7 @@ function buildProductData(input: AdminProductInput, sku: string) {
       : purityToDb(String(input.purity));
   const weightGrams = Number(input.weightGrams).toFixed(2);
   const makingChargeKind = parseMakingChargeKind(input.makingChargeKind);
-  const makingChargeValue = Number(input.makingChargeValue ?? 0.1);
+  const makingChargeValue = Number(input.makingChargeValue ?? 7);
   const gstPercent = input.gstPercent ?? 3;
   const gallery =
     input.gallery && input.gallery.length > 0
@@ -85,7 +85,7 @@ function buildProductData(input: AdminProductInput, sku: string) {
       gstPercent,
     });
 
-  const stockCount = Math.max(0, Math.floor(Number(input.stockCount ?? 0)));
+  const stockCount = Math.max(0, Math.floor(Number(input.stockCount ?? 1)));
   const lowStockThreshold = Math.max(
     0,
     Math.floor(Number(input.lowStockThreshold ?? 2)),
@@ -295,7 +295,7 @@ export async function bulkImportAdminProducts(items: AdminProductInput[]) {
         purity: raw.purity || "18KT",
         weightGrams: raw.weightGrams ?? 1,
         makingChargeKind: "PERCENTAGE",
-        makingChargeValue: raw.makingChargeValue ?? 0.1,
+        makingChargeValue: raw.makingChargeValue ?? 7,
         gstPercent: raw.gstPercent ?? 3,
         stockCount: raw.stockCount ?? 1,
         lowStockThreshold: raw.lowStockThreshold ?? 2,
@@ -446,7 +446,7 @@ export async function importGoogleSheetAdminProducts(sheetUrl: string) {
       gallery: image ? [image, ...extraGallery] : extraGallery,
       description: (row.description ?? "").trim(),
       makingChargeKind: "PERCENTAGE",
-      makingChargeValue: row.makingChargeValue ? Number(row.makingChargeValue) : 0.1,
+      makingChargeValue: row.makingChargeValue ? Number(row.makingChargeValue) : 7,
       gstPercent: row.gstPercent ? Number(row.gstPercent) : 3,
       stockCount: row.stockCount ? Number(row.stockCount) : 1,
       lowStockThreshold: row.lowStockThreshold ? Number(row.lowStockThreshold) : 2,

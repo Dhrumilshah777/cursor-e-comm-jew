@@ -65,7 +65,7 @@ function emptyForm(): AdminProductPayload {
     description: "",
     gallery: [],
     makingChargeKind: "PERCENTAGE",
-    makingChargeValue: 0.1,
+    makingChargeValue: 7,
     gstPercent: 3,
     stockCount: 1,
     lowStockThreshold: 2,
