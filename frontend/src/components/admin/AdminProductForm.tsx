@@ -65,6 +65,7 @@ function emptyForm(): AdminProductPayload {
     gstPercent: 3,
     stockCount: 1,
     lowStockThreshold: 2,
+    bothMenAndWomen: false,
     isActive: true,
   };
 }
@@ -88,6 +89,7 @@ function productToForm(product: AdminProduct): AdminProductPayload {
     gstPercent: product.gstPercent,
     stockCount: product.stockCount,
     lowStockThreshold: product.lowStockThreshold,
+    bothMenAndWomen: product.bothMenAndWomen ?? false,
     isActive: product.isActive,
   };
 }
@@ -306,7 +308,69 @@ export default function AdminProductForm({
               <option value="false">Inactive (hidden)</option>
             </select>
           </Field>
+          <div className="sm:col-span-2 flex items-center justify-between gap-4 border border-zinc-200 bg-zinc-50/70 px-4 py-3">
+            <div>
+              <p className="text-[10px] font-normal uppercase tracking-[0.18em] text-zinc-800">
+                Both Men and Women
+              </p>
+              <p className="mt-0.5 text-[11px] font-light text-zinc-500">
+                When on, this product automatically appears in both Men&apos;s and Women&apos;s collections.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(form.bothMenAndWomen)}
+              onClick={() => update("bothMenAndWomen", !form.bothMenAndWomen)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                form.bothMenAndWomen ? "bg-zinc-900" : "bg-zinc-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  form.bothMenAndWomen ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
         </div>
+      </section>
+
+      <section className="border border-zinc-200 bg-white p-6 space-y-5">
+        <h2 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
+          Media & copy
+        </h2>
+        <Field label="Main image URL">
+          <input
+            className={inputClass}
+            value={form.image}
+            onChange={(e) => update("image", e.target.value)}
+            required
+          />
+        </Field>
+        <Field label="Image alt text">
+          <input
+            className={inputClass}
+            value={form.alt}
+            onChange={(e) => update("alt", e.target.value)}
+            required
+          />
+        </Field>
+        <Field label="Extra gallery URLs" hint="One URL per line (main image is always included)">
+          <textarea
+            className={`${inputClass} min-h-[100px]`}
+            value={galleryText}
+            onChange={(e) => setGalleryText(e.target.value)}
+          />
+        </Field>
+        <Field label="Description">
+          <textarea
+            className={`${inputClass} min-h-[140px]`}
+            value={form.description}
+            onChange={(e) => update("description", e.target.value)}
+            required
+          />
+        </Field>
       </section>
 
       <section className="border border-zinc-200 bg-white p-6 space-y-5">
@@ -439,43 +503,6 @@ export default function AdminProductForm({
             />
           </Field>
         </div>
-      </section>
-
-      <section className="border border-zinc-200 bg-white p-6 space-y-5">
-        <h2 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
-          Media & copy
-        </h2>
-        <Field label="Main image URL">
-          <input
-            className={inputClass}
-            value={form.image}
-            onChange={(e) => update("image", e.target.value)}
-            required
-          />
-        </Field>
-        <Field label="Image alt text">
-          <input
-            className={inputClass}
-            value={form.alt}
-            onChange={(e) => update("alt", e.target.value)}
-            required
-          />
-        </Field>
-        <Field label="Extra gallery URLs" hint="One URL per line (main image is always included)">
-          <textarea
-            className={`${inputClass} min-h-[100px]`}
-            value={galleryText}
-            onChange={(e) => setGalleryText(e.target.value)}
-          />
-        </Field>
-        <Field label="Description">
-          <textarea
-            className={`${inputClass} min-h-[140px]`}
-            value={form.description}
-            onChange={(e) => update("description", e.target.value)}
-            required
-          />
-        </Field>
       </section>
 
       {error ? <p className="text-sm font-light text-red-700">{error}</p> : null}

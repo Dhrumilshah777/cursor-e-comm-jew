@@ -1017,8 +1017,15 @@ export function getCollection(slug: CollectionSlug) {
   return collections[slug];
 }
 
+const COLLECTION_CATEGORY_GROUP: Partial<Record<CollectionSlug, CollectionSlug[]>> = {
+  mens: ["mens", "mens-rings"],
+  womens: ["womens", "womens-rings"],
+  rings: ["rings", "mens-rings", "womens-rings"],
+};
+
 export function getProductsByCategory(category: CollectionSlug) {
-  return collectionProducts.filter((product) => product.category === category);
+  const allowed = COLLECTION_CATEGORY_GROUP[category] ?? [category];
+  return collectionProducts.filter((product) => allowed.includes(product.category));
 }
 
 export function getRelatedProducts(currentSlug: string, limit = 4) {

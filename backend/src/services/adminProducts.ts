@@ -34,6 +34,7 @@ export type AdminProductInput = {
   gstPercent?: number;
   stockCount?: number;
   lowStockThreshold?: number;
+  bothMenAndWomen?: boolean;
   isActive?: boolean;
 };
 
@@ -90,6 +91,7 @@ function buildProductData(input: AdminProductInput, sku: string) {
     gstPercent,
     stockCount,
     lowStockThreshold,
+    bothMenAndWomen: Boolean(input.bothMenAndWomen),
     isActive: input.isActive ?? true,
     pricePaise,
   };
@@ -98,6 +100,7 @@ function buildProductData(input: AdminProductInput, sku: string) {
 function toAdminProductDto(product: Product) {
   return {
     ...mapProductToDto(product),
+    bothMenAndWomen: product.bothMenAndWomen,
     isActive: product.isActive,
     makingChargeKind: product.makingChargeKind,
     makingChargeValue: Number.parseFloat(product.makingChargeValue.toString()),
@@ -174,6 +177,7 @@ export async function updateAdminProduct(id: string, data: Partial<AdminProductI
     gstPercent: data.gstPercent ?? existing.gstPercent,
     stockCount: data.stockCount ?? existing.stockCount,
     lowStockThreshold: data.lowStockThreshold ?? existing.lowStockThreshold,
+    bothMenAndWomen: data.bothMenAndWomen ?? existing.bothMenAndWomen,
     isActive: data.isActive ?? existing.isActive,
   };
 

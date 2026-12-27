@@ -455,6 +455,7 @@ export type AdminProduct = {
   lowStockThreshold: number;
   inStock: boolean;
   lowStock: boolean;
+  bothMenAndWomen?: boolean;
   isActive: boolean;
 };
 
@@ -476,6 +477,7 @@ export type AdminProductPayload = {
   gstPercent: number;
   stockCount: number;
   lowStockThreshold: number;
+  bothMenAndWomen?: boolean;
   isActive: boolean;
 };
 

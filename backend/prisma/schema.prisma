@@ -255,6 +255,7 @@ model Product {
   gstPercent        Int              @default(3)
   stockCount        Int              @default(0)
   lowStockThreshold Int              @default(2)
+  bothMenAndWomen   Boolean          @default(false)
   isActive          Boolean          @default(true)
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt

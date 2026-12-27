@@ -8,6 +8,12 @@ export type ProductListFilters = {
   search?: string;
 };
 
+const COLLECTION_CATEGORY_GROUP: Record<string, string[]> = {
+  mens: ["mens", "mens-rings"],
+  womens: ["womens", "womens-rings"],
+  rings: ["rings", "mens-rings", "womens-rings"],
+};
+
 export async function getProducts(
   filters: ProductListFilters = {},
 ): Promise<CollectionProductDto[]> {
@@ -18,16 +24,34 @@ export async function getProducts(
     redisKeys.productsList(category, search),
     PRODUCT_CACHE_TTL_SECONDS,
     async () => {
+      const categoryList = category
+        ? COLLECTION_CATEGORY_GROUP[category] ?? [category]
+        : undefined;
+      const includeUnisex = category === "mens" || category === "womens";
+
       const products = await prisma.product.findMany({
         where: {
           isActive: true,
-          ...(category ? { category } : {}),
+          ...(categoryList
+            ? includeUnisex
+              ? {
+                  OR: [
+                    { category: { in: categoryList } },
+                    { bothMenAndWomen: true },
+                  ],
+                }
+              : { category: { in: categoryList } }
+            : {}),
           ...(search
             ? {
-                OR: [
-                  { name: { contains: search, mode: "insensitive" } },
-                  { sku: { contains: search, mode: "insensitive" } },
-                  { slug: { contains: search, mode: "insensitive" } },
+                AND: [
+                  {
+                    OR: [
+                      { name: { contains: search, mode: "insensitive" } },
+                      { sku: { contains: search, mode: "insensitive" } },
+                      { slug: { contains: search, mode: "insensitive" } },
+                    ],
+                  },
                 ],
               }
             : {}),
