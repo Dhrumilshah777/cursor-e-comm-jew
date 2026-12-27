@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import {
+  bulkImportAdminProducts,
   createAdminProduct,
   deleteAdminProduct,
   getAdminProductById,
@@ -37,6 +38,22 @@ adminProductsRouter.get("/:id", async (req, res) => {
   }
 });
 
+adminProductsRouter.post("/bulk", async (req, res) => {
+  const products = req.body?.products;
+  if (!Array.isArray(products) || products.length === 0) {
+    res.status(400).json({ error: "products array is required" });
+    return;
+  }
+
+  try {
+    const result = await bulkImportAdminProducts(products);
+    res.json(result);
+  } catch (error) {
+    console.error("POST /api/admin/products/bulk failed:", error);
+    res.status(500).json({ error: "Failed to import products" });
+  }
+});
+
 adminProductsRouter.post("/", async (req, res) => {
   const { slug, name, category, image, alt, description } = req.body ?? {};
   if (!slug || !name || !category || !image || !alt || !description) {
@@ -48,6 +65,10 @@ adminProductsRouter.post("/", async (req, res) => {
     const product = await createAdminProduct(req.body);
     res.status(201).json({ product });
   } catch (error) {
+    if (error instanceof Error && error.message.includes("Fixed price")) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       res.status(409).json({ error: "Slug or SKU already exists" });
       return;

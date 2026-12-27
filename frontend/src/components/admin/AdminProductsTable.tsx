@@ -1,13 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import * as XLSX from "xlsx";
 import { adminCategorySlugs, collections } from "@/data/collections";
 import {
+  bulkImportAdminProducts,
   deleteAdminProduct,
   fetchAdminProducts,
   type AdminProduct,
+  type AdminProductPayload,
+  type BulkImportResult,
 } from "@/lib/adminApi";
+
+function parseBool(value: unknown, fallback: boolean): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    const v = value.trim().toLowerCase();
+    if (["true", "yes", "1", "y"].includes(v)) return true;
+    if (["false", "no", "0", "n"].includes(v)) return false;
+  }
+  if (typeof value === "number") return value !== 0;
+  return fallback;
+}
+
+function parseGallery(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String).filter(Boolean);
+  if (typeof value === "string") {
+    return value
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
 
 export default function AdminProductsTable() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -16,6 +42,9 @@ export default function AdminProductsTable() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<BulkImportResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -53,6 +82,99 @@ export default function AdminProductsTable() {
     }
   };
 
+  const handleExcelUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setActionError(null);
+    setImportResult(null);
+    setImporting(true);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const firstSheet = workbook.SheetNames[0];
+      if (!firstSheet) {
+        throw new Error("The Excel file has no sheets.");
+      }
+
+      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+        workbook.Sheets[firstSheet]!,
+        { defval: "" },
+      );
+
+      if (rawRows.length === 0) {
+        throw new Error("The Excel sheet is empty.");
+      }
+
+      const payload: Partial<AdminProductPayload>[] = rawRows.map((row) => ({
+        name: String(row.name ?? "").trim(),
+        slug: String(row.slug ?? "").trim() || undefined,
+        sku: String(row.sku ?? "").trim() || undefined,
+        category: String(row.category ?? "").trim(),
+        metal: String(row.metal ?? "Yellow Gold").trim(),
+        purity: String(row.purity ?? "18KT").trim(),
+        weightGrams: Number(row.weightGrams || 1),
+        image: String(row.image ?? "").trim(),
+        alt: String(row.alt ?? row.name ?? "").trim(),
+        gallery: parseGallery(row.gallery),
+        description: String(row.description ?? "").trim(),
+        makingChargeKind: "PERCENTAGE",
+        makingChargeValue:
+          row.makingChargeValue !== "" ? Number(row.makingChargeValue) : 0.1,
+        gstPercent: row.gstPercent !== "" ? Number(row.gstPercent) : 3,
+        stockCount: row.stockCount !== "" ? Number(row.stockCount) : 1,
+        lowStockThreshold:
+          row.lowStockThreshold !== "" ? Number(row.lowStockThreshold) : 2,
+        bothMenAndWomen: parseBool(row.bothMenAndWomen, false),
+        isActive: parseBool(row.isActive, true),
+        ringSize: String(row.ringSize ?? "").trim() || undefined,
+      }));
+
+      const result = await bulkImportAdminProducts(payload);
+      setImportResult(result);
+      await load();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to import Excel file",
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleDownloadSample = () => {
+    const sample = [
+      {
+        name: "Royal Solitaire Ring",
+        category: "mens-rings",
+        metal: "Yellow Gold",
+        purity: "18KT",
+        weightGrams: 4.25,
+        makingChargeValue: 0.1,
+        gstPercent: 3,
+        stockCount: 5,
+        lowStockThreshold: 2,
+        bothMenAndWomen: false,
+        isActive: true,
+        image: "https://ik.imagekit.io/your-image.png",
+        alt: "Royal Solitaire Ring",
+        gallery: "",
+        description: "Handcrafted 18KT gold ring.",
+        slug: "",
+        sku: "",
+        ringSize: "",
+      },
+    ];
+    const ws = XLSX.utils.json_to_sheet(sample);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Products");
+    XLSX.writeFile(wb, "products-template.xlsx");
+  };
+
   if (loading) return <p className="text-sm font-light text-zinc-500">Loading products…</p>;
   if (error) return <p className="text-sm font-light text-red-700">{error}</p>;
 
@@ -74,17 +196,79 @@ export default function AdminProductsTable() {
             ))}
           </select>
         </div>
-        <Link
-          href={
-            categoryFilter
-              ? `/admin/products/new?category=${encodeURIComponent(categoryFilter)}`
-              : "/admin/products/new"
-          }
-          className="inline-block border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-white transition hover:bg-zinc-800"
-        >
-          + Add product
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            onChange={handleExcelUpload}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={handleDownloadSample}
+            className="cursor-pointer border border-zinc-300 bg-white px-4 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-700 transition hover:bg-zinc-50"
+          >
+            Sample Excel
+          </button>
+          <button
+            type="button"
+            disabled={importing}
+            onClick={() => fileInputRef.current?.click()}
+            className="cursor-pointer border border-zinc-900 bg-white px-4 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-900 transition hover:bg-zinc-50 disabled:opacity-50"
+          >
+            {importing ? "Uploading…" : "Upload Excel"}
+          </button>
+          <Link
+            href={
+              categoryFilter
+                ? `/admin/products/new?category=${encodeURIComponent(categoryFilter)}`
+                : "/admin/products/new"
+            }
+            className="inline-block border border-zinc-900 bg-zinc-900 px-5 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-white transition hover:bg-zinc-800"
+          >
+            + Add product
+          </Link>
+        </div>
       </div>
+
+      {importResult ? (
+        <div className="border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-light text-zinc-800 space-y-2">
+          <p>
+            Excel import complete: <strong>{importResult.created}</strong> added,{" "}
+            <strong>{importResult.skipped}</strong> skipped (duplicate slug),{" "}
+            <strong>{importResult.failed}</strong> failed.
+          </p>
+          {importResult.skippedItems.length > 0 ? (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.12em] text-amber-800">
+                Not uploaded (duplicate slug):
+              </p>
+              <ul className="mt-1 list-disc pl-5 text-xs text-amber-800">
+                {importResult.skippedItems.map((item, idx) => (
+                  <li key={idx}>
+                    Row {item.row}: <strong>{item.name}</strong> ({item.reason})
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {importResult.errors.length > 0 ? (
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.12em] text-red-700">
+                Not uploaded (errors):
+              </p>
+              <ul className="mt-1 list-disc pl-5 text-xs text-red-700">
+                {importResult.errors.map((e, idx) => (
+                  <li key={idx}>
+                    Row {e.row}: {e.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {actionError ? (
         <p className="text-sm font-light text-red-700">{actionError}</p>

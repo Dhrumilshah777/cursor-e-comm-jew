@@ -24,6 +24,8 @@ export function metalToDisplay(metal: MetalType): string {
 
 export function purityToDisplay(purity: GoldPurity): string {
   const map: Record<GoldPurity, string> = {
+    KT_9: "9KT",
+    KT_12: "12KT",
     KT_14: "14KT",
     KT_18: "18KT",
     KT_22: "22KT",

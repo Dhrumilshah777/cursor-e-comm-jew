@@ -2,7 +2,7 @@ import {
   getGoldRatePerGramForPurity,
 } from "./goldRates.js";
 
-export type GoldPurity = "14kt" | "18kt" | "22kt";
+export type GoldPurity = "9kt" | "12kt" | "14kt" | "18kt" | "22kt";
 
 export type MakingChargeType = "percentage" | "fixed";
 
@@ -25,6 +25,12 @@ export type PriceBreakup = {
 };
 
 export const goldRatePerGram: Record<GoldPurity, number> = {
+  get "9kt"() {
+    return getGoldRatePerGramForPurity("9kt");
+  },
+  get "12kt"() {
+    return getGoldRatePerGramForPurity("12kt");
+  },
   get "14kt"() {
     return getGoldRatePerGramForPurity("14kt");
   },
@@ -97,6 +103,8 @@ export function formatINR(amount: number): string {
 
 export function purityFromDb(purity: string): GoldPurity {
   const map: Record<string, GoldPurity> = {
+    KT_9: "9kt",
+    KT_12: "12kt",
     KT_14: "14kt",
     KT_18: "18kt",
     KT_22: "22kt",
@@ -104,8 +112,12 @@ export function purityFromDb(purity: string): GoldPurity {
   return map[purity] ?? "18kt";
 }
 
-export function purityToDb(purity: GoldPurity | string): "KT_14" | "KT_18" | "KT_22" {
+export function purityToDb(
+  purity: GoldPurity | string,
+): "KT_9" | "KT_12" | "KT_14" | "KT_18" | "KT_22" {
   const normalized = purity.toLowerCase().replace(/\s/g, "");
+  if (normalized === "9kt" || normalized === "kt_9") return "KT_9";
+  if (normalized === "12kt" || normalized === "kt_12") return "KT_12";
   if (normalized === "14kt" || normalized === "kt_14") return "KT_14";
   if (normalized === "22kt" || normalized === "kt_22") return "KT_22";
   return "KT_18";
@@ -130,14 +142,18 @@ export function makingChargeFromDb(
   };
 }
 
-/** Live selling price in paise — same formula as product page breakup. */
+/** Live selling price in paise — fixedPricePaise overrides weight calculation when set. */
 export function calculateProductPricePaise(input: {
+  fixedPricePaise?: number | null;
   weightGrams: { toString(): string };
   purity: string;
   makingChargeKind: "PERCENTAGE" | "FIXED";
   makingChargeValue: { toString(): string };
   gstPercent: number;
 }): number {
+  if (input.fixedPricePaise != null && input.fixedPricePaise > 0) {
+    return input.fixedPricePaise;
+  }
   const breakup = calculatePriceBreakup({
     netWeightGrams: Number.parseFloat(input.weightGrams.toString()),
     purity: purityFromDb(input.purity),

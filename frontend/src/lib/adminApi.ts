@@ -451,6 +451,8 @@ export type AdminProduct = {
   makingChargeValue: number;
   gstPercent: number;
   pricePaise: number;
+  fixedPricePaise?: number | null;
+  fixedPriceRupees?: number | null;
   stockCount: number;
   lowStockThreshold: number;
   inStock: boolean;
@@ -475,6 +477,7 @@ export type AdminProductPayload = {
   makingChargeKind: string;
   makingChargeValue: number;
   gstPercent: number;
+  fixedPriceRupees?: number | null;
   stockCount: number;
   lowStockThreshold: number;
   bothMenAndWomen?: boolean;
@@ -515,6 +518,23 @@ export async function deleteAdminProduct(id: string) {
     method: "DELETE",
   });
   return data.product;
+}
+
+export type BulkImportResult = {
+  created: number;
+  skipped: number;
+  failed: number;
+  skippedItems: { row: number; name: string; slug: string; reason: string }[];
+  errors: { row: number; message: string }[];
+};
+
+export async function bulkImportAdminProducts(
+  products: Partial<AdminProductPayload>[],
+) {
+  return adminFetch<BulkImportResult>("/api/admin/products/bulk", {
+    method: "POST",
+    body: JSON.stringify({ products }),
+  });
 }
 
 export type HomepageSectionCode =
@@ -717,6 +737,8 @@ export async function fetchAdminCustomers() {
 export type AdminGoldRates = {
   rate24ktPerGram: number;
   derivedRates: {
+    "9kt"?: number;
+    "12kt"?: number;
     "14kt": number;
     "18kt": number;
     "22kt": number;

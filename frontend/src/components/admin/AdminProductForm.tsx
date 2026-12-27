@@ -28,12 +28,16 @@ const METAL_OPTIONS = [
 ] as const;
 
 const PURITY_OPTIONS = [
+  { value: "KT_9", label: "9KT" },
+  { value: "KT_12", label: "12KT" },
   { value: "KT_14", label: "14KT" },
   { value: "KT_18", label: "18KT" },
   { value: "KT_22", label: "22KT" },
 ] as const;
 
 function purityLabelToGold(code: string): GoldPurity {
+  if (code === "KT_9") return "9kt";
+  if (code === "KT_12") return "12kt";
   if (code === "KT_14") return "14kt";
   if (code === "KT_22") return "22kt";
   return "18kt";
@@ -84,7 +88,7 @@ function productToForm(product: AdminProduct): AdminProductPayload {
     ringSize: product.ringSize ?? "",
     description: product.description,
     gallery: product.gallery,
-    makingChargeKind: product.makingChargeKind,
+    makingChargeKind: "PERCENTAGE",
     makingChargeValue: product.makingChargeValue,
     gstPercent: product.gstPercent,
     stockCount: product.stockCount,
@@ -171,6 +175,9 @@ export default function AdminProductForm({
 
   const pricePreview = useMemo(() => {
     try {
+      if (form.fixedPriceRupees != null && form.fixedPriceRupees > 0) {
+        return formatINR(form.fixedPriceRupees);
+      }
       const purity = purityLabelToGold(form.purity);
       const pricePerGram = goldRates?.derivedRates[purity];
       const breakup = calculatePriceBreakup({
@@ -425,23 +432,7 @@ export default function AdminProductForm({
               onChange={(e) => update("gstPercent", Number(e.target.value))}
             />
           </Field>
-          <Field label="Making charge type">
-            <select
-              className={inputClass}
-              value={form.makingChargeKind}
-              onChange={(e) => update("makingChargeKind", e.target.value)}
-            >
-              <option value="PERCENTAGE">Percentage of gold value</option>
-              <option value="FIXED">Fixed amount (₹)</option>
-            </select>
-          </Field>
-          <Field
-            label={
-              form.makingChargeKind === "FIXED"
-                ? "Making charge (₹)"
-                : "Making charge (%)"
-            }
-          >
+          <Field label="Making charge (%)">
             <input
               type="number"
               step="0.01"

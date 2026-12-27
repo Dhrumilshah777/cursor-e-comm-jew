@@ -12,6 +12,7 @@ const COLLECTION_CATEGORY_GROUP: Record<string, string[]> = {
   mens: ["mens", "mens-rings"],
   womens: ["womens", "womens-rings"],
   rings: ["rings", "mens-rings", "womens-rings"],
+  earrings: ["earrings", "single-stone-earrings"],
 };
 
 export async function getProducts(

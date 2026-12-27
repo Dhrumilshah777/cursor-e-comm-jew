@@ -32,6 +32,7 @@ export type AdminProductInput = {
   makingChargeKind?: MakingChargeKind | string;
   makingChargeValue?: number | string;
   gstPercent?: number;
+  fixedPriceRupees?: number | null;
   stockCount?: number;
   lowStockThreshold?: number;
   bothMenAndWomen?: boolean;
@@ -59,13 +60,30 @@ function buildProductData(input: AdminProductInput, sku: string) {
       ? input.gallery
       : [input.image];
 
-  const pricePaise = calculateProductPricePaise({
-    weightGrams: { toString: () => weightGrams },
-    purity,
-    makingChargeKind,
-    makingChargeValue: { toString: () => String(makingChargeValue) },
-    gstPercent,
-  });
+  const fixedPriceRupees =
+    input.fixedPriceRupees !== undefined && input.fixedPriceRupees !== null
+      ? Number(input.fixedPriceRupees)
+      : null;
+
+  if (
+    fixedPriceRupees !== null &&
+    (Number.isNaN(fixedPriceRupees) || fixedPriceRupees < 1500)
+  ) {
+    throw new Error("Fixed price must be at least ₹1,500");
+  }
+
+  const fixedPricePaise =
+    fixedPriceRupees !== null ? Math.round(fixedPriceRupees * 100) : null;
+
+  const pricePaise =
+    fixedPricePaise ??
+    calculateProductPricePaise({
+      weightGrams: { toString: () => weightGrams },
+      purity,
+      makingChargeKind,
+      makingChargeValue: { toString: () => String(makingChargeValue) },
+      gstPercent,
+    });
 
   const stockCount = Math.max(0, Math.floor(Number(input.stockCount ?? 0)));
   const lowStockThreshold = Math.max(
@@ -89,6 +107,7 @@ function buildProductData(input: AdminProductInput, sku: string) {
     makingChargeKind,
     makingChargeValue,
     gstPercent,
+    fixedPricePaise,
     stockCount,
     lowStockThreshold,
     bothMenAndWomen: Boolean(input.bothMenAndWomen),
@@ -100,6 +119,9 @@ function buildProductData(input: AdminProductInput, sku: string) {
 function toAdminProductDto(product: Product) {
   return {
     ...mapProductToDto(product),
+    fixedPricePaise: product.fixedPricePaise,
+    fixedPriceRupees:
+      product.fixedPricePaise != null ? Math.round(product.fixedPricePaise / 100) : null,
     bothMenAndWomen: product.bothMenAndWomen,
     isActive: product.isActive,
     makingChargeKind: product.makingChargeKind,
@@ -175,6 +197,12 @@ export async function updateAdminProduct(id: string, data: Partial<AdminProductI
     makingChargeValue:
       data.makingChargeValue ?? existing.makingChargeValue.toString(),
     gstPercent: data.gstPercent ?? existing.gstPercent,
+    fixedPriceRupees:
+      data.fixedPriceRupees !== undefined
+        ? data.fixedPriceRupees
+        : existing.fixedPricePaise != null
+          ? existing.fixedPricePaise / 100
+          : null,
     stockCount: data.stockCount ?? existing.stockCount,
     lowStockThreshold: data.lowStockThreshold ?? existing.lowStockThreshold,
     bothMenAndWomen: data.bothMenAndWomen ?? existing.bothMenAndWomen,
@@ -197,4 +225,104 @@ export async function deleteAdminProduct(id: string) {
   });
   await invalidateCachedProducts();
   return toAdminProductDto(product);
+}
+
+function slugifyName(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export async function bulkImportAdminProducts(items: AdminProductInput[]) {
+  let created = 0;
+  let skipped = 0;
+  const skippedItems: { row: number; name: string; slug: string; reason: string }[] = [];
+  const errors: { row: number; message: string }[] = [];
+
+  for (let i = 0; i < items.length; i++) {
+    const raw = items[i]!;
+    const rowNum = i + 2; // 1-based Excel row assuming header on row 1
+    try {
+      const name = String(raw.name ?? "").trim();
+      const category = String(raw.category ?? "").trim();
+      const image = String(raw.image ?? "").trim();
+      const description = String(raw.description ?? "").trim();
+
+      if (!name || !category || !image || !description) {
+        errors.push({
+          row: rowNum,
+          message: `${name ? `"${name}": ` : ""}Missing required field (name, category, image, or description)`,
+        });
+        continue;
+      }
+
+      const slug = (raw.slug ? String(raw.slug) : slugifyName(name))
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+      if (!slug) {
+        errors.push({ row: rowNum, message: `"${name}": Could not generate valid slug` });
+        continue;
+      }
+
+      const existing = await prisma.product.findUnique({ where: { slug } });
+      if (existing) {
+        skipped++;
+        skippedItems.push({
+          row: rowNum,
+          name,
+          slug,
+          reason: `Slug "${slug}" already exists in database`,
+        });
+        continue;
+      }
+
+      const sku = raw.sku?.trim() || (await generateNextProductSku(category));
+
+      const normalizedInput: AdminProductInput = {
+        ...raw,
+        slug,
+        name,
+        category,
+        image,
+        alt: raw.alt?.trim() || name,
+        description,
+        metal: raw.metal || "Yellow Gold",
+        purity: raw.purity || "18KT",
+        weightGrams: raw.weightGrams ?? 1,
+        makingChargeKind: "PERCENTAGE",
+        makingChargeValue: raw.makingChargeValue ?? 0.1,
+        gstPercent: raw.gstPercent ?? 3,
+        stockCount: raw.stockCount ?? 1,
+        lowStockThreshold: raw.lowStockThreshold ?? 2,
+        bothMenAndWomen: Boolean(raw.bothMenAndWomen),
+        isActive: raw.isActive ?? true,
+      };
+
+      const data = buildProductData(normalizedInput, sku);
+      await prisma.product.create({ data });
+      created++;
+    } catch (err) {
+      errors.push({
+        row: rowNum,
+        message: err instanceof Error ? err.message : "Failed to import row",
+      });
+    }
+  }
+
+  if (created > 0) {
+    await invalidateCachedProducts();
+  }
+
+  return {
+    created,
+    skipped,
+    failed: errors.length,
+    skippedItems,
+    errors: errors.slice(0, 50),
+  };
 }

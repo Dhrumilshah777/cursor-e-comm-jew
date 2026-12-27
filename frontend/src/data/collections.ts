@@ -14,6 +14,7 @@ export type CollectionSlug =
   | "mens-rings"
   | "womens-rings"
   | "earrings"
+  | "single-stone-earrings"
   | "pendants"
   | "pendant-sets"
   | "mangalsutra"
@@ -105,6 +106,14 @@ export const collections: Record<CollectionSlug, CollectionConfig> = {
     bannerImage:
       "https://palmonas.com/cdn/shop/files/Earrings_1.webp?v=1773063871&width=2000",
     bannerAlt: "Earrings collection banner",
+  },
+  "single-stone-earrings": {
+    slug: "single-stone-earrings",
+    name: "Single Stone Earrings",
+    tagline: "Timeless solitaire studs for everyday brilliance",
+    bannerImage:
+      "https://palmonas.com/cdn/shop/files/Earrings_1.webp?v=1773063871&width=2000",
+    bannerAlt: "Single Stone Earrings collection banner",
   },
   necklaces: {
     slug: "necklaces",
@@ -1021,6 +1030,7 @@ const COLLECTION_CATEGORY_GROUP: Partial<Record<CollectionSlug, CollectionSlug[]
   mens: ["mens", "mens-rings"],
   womens: ["womens", "womens-rings"],
   rings: ["rings", "mens-rings", "womens-rings"],
+  earrings: ["earrings", "single-stone-earrings"],
 };
 
 export function getProductsByCategory(category: CollectionSlug) {

@@ -26,6 +26,8 @@ enum MetalType {
 }
 
 enum GoldPurity {
+  KT_9
+  KT_12
   KT_14
   KT_18
   KT_22
@@ -243,6 +245,7 @@ model Product {
   image             String
   alt               String
   pricePaise        Int
+  fixedPricePaise   Int?
   metal             MetalType
   purity            GoldPurity
   weightGrams       Decimal          @db.Decimal(8, 2)
