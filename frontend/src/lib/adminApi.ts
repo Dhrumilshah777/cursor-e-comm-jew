@@ -544,6 +544,23 @@ export async function importGoogleSheetAdminProducts(sheetUrl: string) {
   });
 }
 
+export async function generateAdminProductDescription(payload: {
+  imageUrl: string;
+  name: string;
+  category?: string;
+  metal?: string;
+  purity?: string;
+  weightGrams?: number;
+}) {
+  return adminFetch<{ description: string; source: "gemini" | "fallback" }>(
+    "/api/admin/products/generate-description",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export type HomepageSectionCode =
   | "NEW_ARRIVALS"
   | "TOP_STYLES"

@@ -9,6 +9,7 @@ import {
   listAdminProducts,
   updateAdminProduct,
 } from "../../services/adminProducts.js";
+import { generateProductDescriptionFromImage } from "../../lib/aiDescription.js";
 
 export const adminProductsRouter = Router();
 
@@ -36,6 +37,29 @@ adminProductsRouter.get("/:id", async (req, res) => {
   } catch (error) {
     console.error(`GET /api/admin/products/${req.params.id} failed:`, error);
     res.status(500).json({ error: "Failed to load product" });
+  }
+});
+
+adminProductsRouter.post("/generate-description", async (req, res) => {
+  const { imageUrl, name, category, metal, purity, weightGrams } = req.body ?? {};
+  if (!imageUrl || !name) {
+    res.status(400).json({ error: "imageUrl and name are required" });
+    return;
+  }
+
+  try {
+    const result = await generateProductDescriptionFromImage({
+      imageUrl: String(imageUrl),
+      name: String(name),
+      category: typeof category === "string" ? category : undefined,
+      metal: typeof metal === "string" ? metal : undefined,
+      purity: typeof purity === "string" ? purity : undefined,
+      weightGrams,
+    });
+    res.json(result);
+  } catch (error) {
+    console.error("POST /api/admin/products/generate-description failed:", error);
+    res.status(500).json({ error: "Failed to generate description" });
   }
 });
 
@@ -74,8 +98,8 @@ adminProductsRouter.post("/bulk", async (req, res) => {
 });
 
 adminProductsRouter.post("/", async (req, res) => {
-  const { slug, name, category, image, alt, description } = req.body ?? {};
-  if (!slug || !name || !category || !image || !alt || !description) {
+  const { slug, name, category, image, alt } = req.body ?? {};
+  if (!slug || !name || !category || !image || !alt) {
     res.status(400).json({ error: "Missing required product fields" });
     return;
   }

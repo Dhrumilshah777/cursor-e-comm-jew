@@ -49,3 +49,5 @@ services:
         sync: false
       - key: SHIPROCKET_WEBHOOK_SECRET
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false

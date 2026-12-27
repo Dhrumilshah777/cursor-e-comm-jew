@@ -15,6 +15,7 @@ import {
   createAdminProduct,
   fetchAdminGoldRates,
   fetchAdminProductById,
+  generateAdminProductDescription,
   updateAdminProduct,
   type AdminGoldRates,
   type AdminProduct,
@@ -140,6 +141,7 @@ export default function AdminProductForm({
   const [galleryText, setGalleryText] = useState("");
   const [loading, setLoading] = useState(mode === "edit");
   const [saving, setSaving] = useState(false);
+  const [generatingAi, setGeneratingAi] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [goldRates, setGoldRates] = useState<AdminGoldRates | null>(null);
 
@@ -233,6 +235,32 @@ export default function AdminProductForm({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save product");
       setSaving(false);
+    }
+  };
+
+  const handleGenerateDescription = async () => {
+    if (!form.image.trim() || !form.name.trim()) {
+      setError("Enter Product name and Main image URL first to generate with AI.");
+      return;
+    }
+    setError(null);
+    setGeneratingAi(true);
+    try {
+      const result = await generateAdminProductDescription({
+        imageUrl: form.image.trim(),
+        name: form.name.trim(),
+        category: form.category,
+        metal: form.metal,
+        purity: purityLabelToGold(form.purity),
+        weightGrams: form.weightGrams,
+      });
+      update("description", result.description);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to generate description",
+      );
+    } finally {
+      setGeneratingAi(false);
     }
   };
 
@@ -370,14 +398,26 @@ export default function AdminProductForm({
             onChange={(e) => setGalleryText(e.target.value)}
           />
         </Field>
-        <Field label="Description">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="block text-[10px] font-normal uppercase tracking-[0.18em] text-zinc-500">
+              Description (optional — auto-generated from image if blank)
+            </span>
+            <button
+              type="button"
+              disabled={generatingAi || !form.image.trim() || !form.name.trim()}
+              onClick={handleGenerateDescription}
+              className="cursor-pointer border border-zinc-900 px-3 py-1 text-[10px] font-light uppercase tracking-[0.16em] text-zinc-900 transition hover:bg-zinc-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {generatingAi ? "Generating…" : "Generate with AI"}
+            </button>
+          </div>
           <textarea
             className={`${inputClass} min-h-[140px]`}
             value={form.description}
             onChange={(e) => update("description", e.target.value)}
-            required
           />
-        </Field>
+        </div>
       </section>
 
       <section className="border border-zinc-200 bg-white p-6 space-y-5">

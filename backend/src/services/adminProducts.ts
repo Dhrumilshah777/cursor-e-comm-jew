@@ -15,6 +15,7 @@ import {
   purityToDb,
 } from "../lib/pricing.js";
 import { generateNextProductSku } from "../lib/sku.js";
+import { generateProductDescriptionFromImage } from "../lib/aiDescription.js";
 
 export type AdminProductInput = {
   slug: string;
@@ -165,7 +166,19 @@ export async function getAdminProductById(id: string) {
 export async function createAdminProduct(data: AdminProductInput & { id?: string }) {
   const sku =
     data.sku?.trim() || (await generateNextProductSku(data.category));
-  const payload = buildProductData(data, sku);
+  let description = data.description?.trim() || "";
+  if (!description && data.image?.trim()) {
+    const generated = await generateProductDescriptionFromImage({
+      imageUrl: data.image,
+      name: data.name,
+      category: data.category,
+      metal: typeof data.metal === "string" ? data.metal : undefined,
+      purity: typeof data.purity === "string" ? data.purity : undefined,
+      weightGrams: data.weightGrams,
+    });
+    description = generated.description;
+  }
+  const payload = buildProductData({ ...data, description }, sku);
   const product = await prisma.product.create({
     data: {
       id: data.id,
@@ -248,12 +261,12 @@ export async function bulkImportAdminProducts(items: AdminProductInput[]) {
       const name = String(raw.name ?? "").trim();
       const category = String(raw.category ?? "").trim();
       const image = String(raw.image ?? "").trim();
-      const description = String(raw.description ?? "").trim();
+      let description = String(raw.description ?? "").trim();
 
-      if (!name || !category || !image || !description) {
+      if (!name || !category || !image) {
         errors.push({
           row: rowNum,
-          message: `${name ? `"${name}": ` : ""}Missing required field (name, category, image, or description)`,
+          message: `${name ? `"${name}": ` : ""}Missing required field (name, category, or image)`,
         });
         continue;
       }
@@ -282,6 +295,18 @@ export async function bulkImportAdminProducts(items: AdminProductInput[]) {
       }
 
       const sku = raw.sku?.trim() || (await generateNextProductSku(category));
+
+      if (!description) {
+        const generated = await generateProductDescriptionFromImage({
+          imageUrl: image,
+          name,
+          category,
+          metal: typeof raw.metal === "string" ? raw.metal : "Yellow Gold",
+          purity: typeof raw.purity === "string" ? raw.purity : "18KT",
+          weightGrams: raw.weightGrams ?? 1,
+        });
+        description = generated.description;
+      }
 
       const normalizedInput: AdminProductInput = {
         ...raw,
