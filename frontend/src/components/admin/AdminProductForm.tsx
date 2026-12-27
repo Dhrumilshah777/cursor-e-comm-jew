@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { collectionSlugs, collections } from "@/data/collections";
+import { adminCategorySlugs, collectionSlugs, collections } from "@/data/collections";
 import {
   calculatePriceBreakup,
   formatINR,
@@ -51,7 +51,7 @@ function emptyForm(): AdminProductPayload {
   return {
     slug: "",
     name: "",
-    category: "rings",
+    category: "mens-rings",
     image: "",
     alt: "",
     metal: "YELLOW_GOLD",
@@ -286,7 +286,10 @@ export default function AdminProductForm({
               value={form.category}
               onChange={(e) => update("category", e.target.value)}
             >
-              {collectionSlugs.map((slug) => (
+              {form.category === "rings" ? (
+                <option value="rings">{collections.rings.name} (legacy)</option>
+              ) : null}
+              {adminCategorySlugs.map((slug) => (
                 <option key={slug} value={slug}>
                   {collections[slug].name}
                 </option>

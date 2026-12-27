@@ -11,8 +11,11 @@ export type CollectionSlug =
   | "necklaces"
   | "bracelets"
   | "rings"
+  | "mens-rings"
+  | "womens-rings"
   | "earrings"
   | "pendants"
+  | "pendant-sets"
   | "mangalsutra"
   | "mens"
   | "womens"
@@ -71,6 +74,22 @@ export type CollectionProduct = {
 };
 
 export const collections: Record<CollectionSlug, CollectionConfig> = {
+  "mens-rings": {
+    slug: "mens-rings",
+    name: "Mens Ring",
+    tagline: "Bold bands crafted for the modern gentleman",
+    bannerImage:
+      "https://palmonas.com/cdn/shop/files/Rings_1.webp?v=1773063871&width=2000",
+    bannerAlt: "Mens Ring collection banner",
+  },
+  "womens-rings": {
+    slug: "womens-rings",
+    name: "Women Rings",
+    tagline: "Elegance in every loop",
+    bannerImage:
+      "https://palmonas.com/cdn/shop/files/Rings_1.webp?v=1773063871&width=2000",
+    bannerAlt: "Women Rings collection banner",
+  },
   rings: {
     slug: "rings",
     name: "Rings",
@@ -109,6 +128,13 @@ export const collections: Record<CollectionSlug, CollectionConfig> = {
     tagline: "A focal point of refined brilliance",
     bannerImage: HEART_PENDANT_IMAGE,
     bannerAlt: "Pendants collection banner",
+  },
+  "pendant-sets": {
+    slug: "pendant-sets",
+    name: "Pendant Set",
+    tagline: "Coordinated pendant and earring sets in fine gold",
+    bannerImage: HEART_PENDANT_IMAGE,
+    bannerAlt: "Pendant Set collection banner",
   },
   mangalsutra: {
     slug: "mangalsutra",
@@ -978,6 +1004,10 @@ export const collectionProducts: CollectionProduct[] = collectionProductsRaw.map
 );
 
 export const collectionSlugs = Object.keys(collections) as CollectionSlug[];
+
+export const adminCategorySlugs = collectionSlugs.filter(
+  (slug) => slug !== "rings",
+);
 
 export function isCollectionSlug(slug: string): slug is CollectionSlug {
   return collectionSlugs.includes(slug as CollectionSlug);

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const WHEEL_MULTIPLIER = 0.65;
@@ -20,8 +21,11 @@ function hasScrollableAncestor(target: EventTarget | null): boolean {
 }
 
 export default function SmoothScroll() {
+  const pathname = usePathname();
+
   useEffect(() => {
     if (
+      pathname?.startsWith("/admin") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       window.matchMedia("(pointer: coarse)").matches
     ) {
@@ -100,7 +104,7 @@ export default function SmoothScroll() {
       window.removeEventListener("scroll", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

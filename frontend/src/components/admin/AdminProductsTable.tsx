@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { collections, collectionSlugs } from "@/data/collections";
+import { adminCategorySlugs, collections } from "@/data/collections";
 import {
   deleteAdminProduct,
   fetchAdminProducts,
@@ -67,7 +67,7 @@ export default function AdminProductsTable() {
             className="border border-zinc-300 bg-white px-3 py-2 text-base font-light"
           >
             <option value="">All categories</option>
-            {collectionSlugs.map((slug) => (
+            {adminCategorySlugs.map((slug) => (
               <option key={slug} value={slug}>
                 {collections[slug].name}
               </option>
