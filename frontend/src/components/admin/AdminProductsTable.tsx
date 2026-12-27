@@ -152,6 +152,36 @@ export default function AdminProductsTable() {
     }
   };
 
+  const handleDownloadSample = () => {
+    const sample = [
+      {
+        name: "Royal Solitaire Ring",
+        category: "mens-rings",
+        metal: "Yellow Gold",
+        purity: "18KT",
+        weightGrams: 4.25,
+        makingChargeValue: 0.1,
+        gstPercent: 3,
+        stockCount: 5,
+        lowStockThreshold: 2,
+        bothMenAndWomen: false,
+        isActive: true,
+        image: "https://ik.imagekit.io/your-main-image.png",
+        alt: "Royal Solitaire Ring",
+        gallery:
+          "https://ik.imagekit.io/your-sub-image-1.png, https://ik.imagekit.io/your-sub-image-2.png",
+        description: "Handcrafted 18KT yellow gold solitaire ring.",
+        slug: "",
+        sku: "",
+        ringSize: "",
+      },
+    ];
+    const ws = XLSX.utils.json_to_sheet(sample);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Products");
+    XLSX.writeFile(wb, "amit-ornaments-products-sample.xlsx");
+  };
+
   const handleGoogleSheetImport = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = sheetUrl.trim();
@@ -203,6 +233,13 @@ export default function AdminProductsTable() {
             onChange={handleFileUpload}
             className="hidden"
           />
+          <button
+            type="button"
+            onClick={handleDownloadSample}
+            className="cursor-pointer border border-zinc-300 bg-white px-4 py-2.5 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-700 transition hover:bg-zinc-50"
+          >
+            Download Sample Sheet
+          </button>
           <button
             type="button"
             disabled={importing}
