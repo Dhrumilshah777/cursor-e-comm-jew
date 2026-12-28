@@ -7,13 +7,19 @@ type GenerateDescriptionInput = {
   weightGrams?: string | number;
 };
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export function buildFallbackDescription(input: GenerateDescriptionInput): string {
   const metal = input.metal?.trim() || "fine gold";
   const purity = input.purity?.trim() ? `${input.purity.trim()} ` : "";
   const category = input.category?.trim().replace(/-/g, " ") || "jewelry";
-  return `Crafted in ${purity}${metal.toLowerCase()}, the ${input.name} pairs refined craftsmanship with effortless everyday wearability. A timeless piece from our ${category} collection, finished by hand for lasting brilliance.`;
+  const templates = [
+    `Crafted in ${purity}${metal.toLowerCase()}, the ${input.name} pairs refined craftsmanship with effortless everyday wearability. A timeless piece from our ${category} collection, finished by hand for lasting brilliance.`,
+    `Designed in luminous ${purity}${metal.toLowerCase()}, the ${input.name} brings understated elegance to any look. Carefully balanced for comfort and shine, it stands out as a versatile highlight in our ${category} line.`,
+    `Shaped in ${purity}${metal.toLowerCase()}, the ${input.name} blends clean modern lines with classic detailing. Made to layer or wear solo, this ${category} piece adds a polished touch from day to evening.`,
+  ];
+  const hash = Array.from(input.name).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return templates[hash % templates.length]!;
 }
 
 export async function generateProductDescriptionFromImage(
@@ -58,6 +64,7 @@ export async function generateProductDescriptionFromImage(
       "- Write 2 to 3 concise, elegant sentences (40 to 65 words total).",
       "- Describe only visible design details from the photo (shape, finish, stone setting, cutouts, clasp, or silhouette) plus the metal and purity.",
       "- Do not invent price, dimensions, or certifications not provided.",
+      "- Write a unique description tailored specifically to what you see in this photo so it reads differently from other listings.",
       "- Return only the description text with no quotes, markdown, or headings.",
       "",
       details,
@@ -67,7 +74,7 @@ export async function generateProductDescriptionFromImage(
     const aiResponse = await fetch(geminiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(20_000),
       body: JSON.stringify({
         contents: [
           {
@@ -83,13 +90,15 @@ export async function generateProductDescriptionFromImage(
           },
         ],
         generationConfig: {
-          temperature: 0.5,
-          maxOutputTokens: 180,
+          temperature: 0.75,
+          maxOutputTokens: 400,
         },
       }),
     });
 
     if (!aiResponse.ok) {
+      const errText = await aiResponse.text().catch(() => "");
+      console.warn(`[aiDescription] Gemini API ${aiResponse.status}: ${errText.slice(0, 200)}`);
       return { description: buildFallbackDescription(input), source: "fallback" };
     }
 
