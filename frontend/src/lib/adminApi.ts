@@ -520,6 +520,13 @@ export async function deleteAdminProduct(id: string) {
   return data.product;
 }
 
+export async function permanentlyDeleteAdminProduct(id: string) {
+  return adminFetch<{ ok: boolean; id: string }>(
+    `/api/admin/products/${id}?permanent=true`,
+    { method: "DELETE" },
+  );
+}
+
 export type BulkImportResult = {
   created: number;
   skipped: number;

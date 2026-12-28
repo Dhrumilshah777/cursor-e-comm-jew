@@ -7,6 +7,7 @@ import {
   getAdminProductById,
   importGoogleSheetAdminProducts,
   listAdminProducts,
+  permanentlyDeleteAdminProduct,
   updateAdminProduct,
 } from "../../services/adminProducts.js";
 import { generateProductDescriptionFromImage } from "../../lib/aiDescription.js";
@@ -141,6 +142,11 @@ adminProductsRouter.patch("/:id", async (req, res) => {
 
 adminProductsRouter.delete("/:id", async (req, res) => {
   try {
+    if (req.query.permanent === "true") {
+      const result = await permanentlyDeleteAdminProduct(req.params.id);
+      res.json(result);
+      return;
+    }
     const product = await deleteAdminProduct(req.params.id);
     res.json({ product });
   } catch (error) {
@@ -149,6 +155,6 @@ adminProductsRouter.delete("/:id", async (req, res) => {
       return;
     }
     console.error(`DELETE /api/admin/products/${req.params.id} failed:`, error);
-    res.status(500).json({ error: "Failed to deactivate product" });
+    res.status(500).json({ error: "Failed to delete product" });
   }
 });

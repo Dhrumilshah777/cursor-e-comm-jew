@@ -240,6 +240,14 @@ export async function deleteAdminProduct(id: string) {
   return toAdminProductDto(product);
 }
 
+export async function permanentlyDeleteAdminProduct(id: string) {
+  await prisma.product.delete({
+    where: { id },
+  });
+  await invalidateCachedProducts();
+  return { ok: true as const, id };
+}
+
 function slugifyName(value: string): string {
   return value
     .toLowerCase()

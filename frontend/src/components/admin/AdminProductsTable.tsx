@@ -9,6 +9,7 @@ import {
   deleteAdminProduct,
   fetchAdminProducts,
   importGoogleSheetAdminProducts,
+  permanentlyDeleteAdminProduct,
   type AdminProduct,
   type AdminProductPayload,
   type BulkImportResult,
@@ -79,6 +80,26 @@ export default function AdminProductsTable() {
       await load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to deactivate");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handlePermanentDelete = async (product: AdminProduct) => {
+    if (
+      !window.confirm(
+        `Permanently delete "${product.name}" from the database? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setActionError(null);
+    setDeletingId(product.id);
+    try {
+      await permanentlyDeleteAdminProduct(product.id);
+      await load();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to delete product");
     } finally {
       setDeletingId(null);
     }
@@ -390,7 +411,7 @@ export default function AdminProductsTable() {
                         type="button"
                         onClick={() => handleDeactivate(product)}
                         disabled={deletingId === product.id}
-                        className="cursor-pointer text-[10px] uppercase tracking-[0.14em] text-red-700 hover:text-red-900 disabled:opacity-50"
+                        className="cursor-pointer text-[10px] uppercase tracking-[0.14em] text-amber-700 hover:text-amber-900 disabled:opacity-50"
                       >
                         {deletingId === product.id ? "…" : "Deactivate"}
                       </button>
@@ -402,6 +423,14 @@ export default function AdminProductsTable() {
                         Reactivate
                       </Link>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => handlePermanentDelete(product)}
+                      disabled={deletingId === product.id}
+                      className="cursor-pointer text-[10px] uppercase tracking-[0.14em] text-red-700 hover:text-red-900 disabled:opacity-50"
+                    >
+                      {deletingId === product.id ? "…" : "Delete"}
+                    </button>
                   </div>
                 </td>
               </tr>
