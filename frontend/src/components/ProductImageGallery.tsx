@@ -107,7 +107,7 @@ export default function ProductImageGallery({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`relative aspect-square w-full cursor-zoom-in overflow-hidden bg-zinc-100 ${
+        className={`relative aspect-square w-full cursor-zoom-in overflow-hidden bg-[#F9F2F3] ${
           touchZoom ? "touch-none" : "touch-pan-y"
         }`}
         aria-label={alt}
@@ -141,7 +141,7 @@ export default function ProductImageGallery({
                 setTouchZoom(false);
                 setZoomOrigin({ x: 50, y: 50 });
               }}
-              className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden bg-zinc-100 sm:h-[4.75rem] sm:w-[4.75rem] ${
+              className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden bg-[#F9F2F3] sm:h-[4.75rem] sm:w-[4.75rem] ${
                 active === i
                   ? "border-2 border-zinc-900"
                   : "border border-zinc-200 hover:border-zinc-400"

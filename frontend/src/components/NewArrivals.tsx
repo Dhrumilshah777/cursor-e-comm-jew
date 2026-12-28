@@ -122,7 +122,7 @@ function chunkItems(items: ProductItem[], size: number) {
 function ProductCard({ product }: { product: ProductItem }) {
   return (
     <Link href={product.href} className="group flex w-full flex-col gap-3">
-      <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#F9F2F3]">
         <Image
           src={getOptimizedImageSrc(product.image, 800, 90)}
           alt={product.alt}

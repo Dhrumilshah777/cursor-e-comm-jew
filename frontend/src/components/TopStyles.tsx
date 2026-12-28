@@ -101,7 +101,7 @@ function ProductCard({ product }: { product: TopStyleProduct }) {
       href={product.href}
       className="group flex w-[calc(50%-6px)] shrink-0 snap-start flex-col gap-3 sm:w-[38%] md:w-[28%] lg:w-[calc((100%-60px)/4)]"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#F9F2F3]">
         <Image
           src={getOptimizedImageSrc(product.image, 800, 90)}
           alt={product.alt}
