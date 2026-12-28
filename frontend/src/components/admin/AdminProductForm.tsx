@@ -12,6 +12,7 @@ import {
   type ProductMakingCharge,
 } from "@/lib/pricing";
 import {
+  analyzeAdminProductImage,
   createAdminProduct,
   fetchAdminGoldRates,
   fetchAdminProductById,
@@ -142,6 +143,8 @@ export default function AdminProductForm({
   const [loading, setLoading] = useState(mode === "edit");
   const [saving, setSaving] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
+  const [analyzingImage, setAnalyzingImage] = useState(false);
+  const [aiKeywords, setAiKeywords] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [goldRates, setGoldRates] = useState<AdminGoldRates | null>(null);
 
@@ -264,6 +267,32 @@ export default function AdminProductForm({
     }
   };
 
+  const handleAnalyzeImage = async () => {
+    const url = form.image.trim();
+    if (!url) return;
+    setError(null);
+    setAnalyzingImage(true);
+    try {
+      const draft = await analyzeAdminProductImage(url);
+      setForm((prev) => ({
+        ...prev,
+        name: draft.name || prev.name,
+        slug: draft.name ? slugify(draft.name) : prev.slug,
+        category: draft.category || prev.category,
+        metal: draft.metal || prev.metal,
+        alt: draft.alt || prev.alt,
+        description: draft.description || prev.description,
+      }));
+      setAiKeywords(draft.keywords ?? []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to analyze image with AI",
+      );
+    } finally {
+      setAnalyzingImage(false);
+    }
+  };
+
   if (loading) {
     return <p className="text-sm font-light text-zinc-500">Loading product…</p>;
   }
@@ -375,14 +404,54 @@ export default function AdminProductForm({
         <h2 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
           Media & copy
         </h2>
-        <Field label="Main image URL">
-          <input
-            className={inputClass}
-            value={form.image}
-            onChange={(e) => update("image", e.target.value)}
-            required
-          />
-        </Field>
+        <div className="space-y-2.5">
+          <Field label="Main image URL">
+            <input
+              className={inputClass}
+              value={form.image}
+              onChange={(e) => update("image", e.target.value)}
+              placeholder="https://ik.imagekit.io/..."
+              required
+            />
+          </Field>
+          {form.image.trim() ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-zinc-200 bg-zinc-50/70 px-3 py-2.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src={form.image.trim()}
+                  alt={form.alt || "Preview"}
+                  className="h-12 w-12 border border-zinc-200 bg-[#F9F2F3] object-cover"
+                />
+                <p className="text-[11px] font-light text-zinc-600">
+                  Auto-fill Name, Category, Metal Color, Alt Text &amp; Description from this photo
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={analyzingImage}
+                onClick={handleAnalyzeImage}
+                className="cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2 text-[10px] font-light uppercase tracking-[0.16em] text-white transition hover:bg-zinc-800 disabled:opacity-50"
+              >
+                {analyzingImage ? "Analyzing…" : "Analyze Image with AI"}
+              </button>
+            </div>
+          ) : null}
+          {aiKeywords.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+                Design keywords:
+              </span>
+              {aiKeywords.map((kw) => (
+                <span
+                  key={kw}
+                  className="border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-light text-zinc-700"
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
         <Field label="Image alt text">
           <input
             className={inputClass}

@@ -568,6 +568,22 @@ export async function generateAdminProductDescription(payload: {
   );
 }
 
+export type AnalyzedImageDraft = {
+  name: string;
+  category: string;
+  metal: "YELLOW_GOLD" | "ROSE_GOLD" | "WHITE_GOLD";
+  alt: string;
+  description: string;
+  keywords: string[];
+};
+
+export async function analyzeAdminProductImage(imageUrl: string) {
+  return adminFetch<AnalyzedImageDraft>("/api/admin/products/analyze-image", {
+    method: "POST",
+    body: JSON.stringify({ imageUrl }),
+  });
+}
+
 export type HomepageSectionCode =
   | "NEW_ARRIVALS"
   | "TOP_STYLES"

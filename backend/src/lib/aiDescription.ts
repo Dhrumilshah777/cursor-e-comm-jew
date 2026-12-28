@@ -121,3 +121,154 @@ export async function generateProductDescriptionFromImage(
     return { description: buildFallbackDescription(input), source: "fallback" };
   }
 }
+
+const VALID_CATEGORIES = new Set([
+  "mens-rings",
+  "womens-rings",
+  "earrings",
+  "single-stone-earrings",
+  "necklaces",
+  "bracelets",
+  "pendants",
+  "pendant-sets",
+  "mangalsutra",
+  "mens",
+  "womens",
+  "kids",
+]);
+
+export type AnalyzedImageDraft = {
+  name: string;
+  category: string;
+  metal: "YELLOW_GOLD" | "ROSE_GOLD" | "WHITE_GOLD";
+  alt: string;
+  description: string;
+  keywords: string[];
+};
+
+function normalizeMetal(raw: unknown): "YELLOW_GOLD" | "ROSE_GOLD" | "WHITE_GOLD" {
+  const value = String(raw ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "_");
+  if (value.includes("ROSE")) return "ROSE_GOLD";
+  if (value.includes("WHITE") || value.includes("SILVER") || value.includes("PLATINUM")) {
+    return "WHITE_GOLD";
+  }
+  return "YELLOW_GOLD";
+}
+
+function normalizeCategory(raw: unknown): string {
+  const value = String(raw ?? "").trim().toLowerCase();
+  if (VALID_CATEGORIES.has(value)) return value;
+  if (value.includes("single") && value.includes("earring")) return "single-stone-earrings";
+  if (value.includes("pendant") && value.includes("set")) return "pendant-sets";
+  if (value.includes("pendant")) return "pendants";
+  if (value.includes("earring")) return "earrings";
+  if (value.includes("necklace")) return "necklaces";
+  if (value.includes("bracelet")) return "bracelets";
+  if (value.includes("mangalsutra")) return "mangalsutra";
+  if (value.includes("men") && value.includes("ring")) return "mens-rings";
+  if (value.includes("ring")) return "womens-rings";
+  return "earrings";
+}
+
+export async function analyzeProductImage(
+  imageUrl: string,
+): Promise<AnalyzedImageDraft> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured on the backend.");
+  }
+
+  const imgResponse = await fetch(imageUrl.trim(), {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!imgResponse.ok) {
+    throw new Error(`Could not fetch image (${imgResponse.status}).`);
+  }
+
+  const contentType =
+    imgResponse.headers.get("content-type")?.split(";")[0]?.trim() || "image/jpeg";
+  if (!contentType.startsWith("image/")) {
+    throw new Error("URL did not return a valid image.");
+  }
+
+  const arrayBuffer = await imgResponse.arrayBuffer();
+  const base64Data = Buffer.from(arrayBuffer).toString("base64");
+
+  const prompt = [
+    "Analyze this jewelry product photo for Amit Ornaments and return JSON only.",
+    "Fields required:",
+    '- "name": short, elegant product title (3 to 6 words).',
+    '- "category": pick the best match from ONLY: "mens-rings", "womens-rings", "earrings", "single-stone-earrings", "necklaces", "bracelets", "pendants", "pendant-sets", "mangalsutra", "mens", "womens", "kids".',
+    '- "metal": analyze the visible metal color carefully and pick ONLY one of: "YELLOW_GOLD" (warm yellow gold), "ROSE_GOLD" (pinkish/coppery rose gold), or "WHITE_GOLD" (silver/white gold/platinum tone).',
+    '- "alt": concise image alt text (6 to 12 words).',
+    '- "description": unique 2 to 3 sentence luxury e-commerce description (40 to 65 words) describing visible design details, finish, and metal color.',
+    '- "keywords": array of 4 to 6 short design keywords.',
+  ].join("\n");
+
+  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const aiResponse = await fetch(geminiUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            {
+              inlineData: {
+                mimeType: contentType,
+                data: base64Data,
+              },
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 500,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+
+  if (!aiResponse.ok) {
+    const errText = await aiResponse.text().catch(() => "");
+    throw new Error(`Gemini API error (${aiResponse.status}): ${errText.slice(0, 160)}`);
+  }
+
+  const json = (await aiResponse.json()) as {
+    candidates?: Array<{
+      content?: { parts?: Array<{ text?: string }> };
+    }>;
+  };
+  const rawText = json.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text ?? "")
+    .join("")
+    .trim();
+
+  if (!rawText) {
+    throw new Error("AI did not return a response.");
+  }
+
+  const cleaned = rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+  const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+
+  return {
+    name: String(parsed.name ?? "Fine Gold Jewelry").trim(),
+    category: normalizeCategory(parsed.category),
+    metal: normalizeMetal(parsed.metal),
+    alt: String(parsed.alt ?? parsed.name ?? "Fine gold jewelry").trim(),
+    description: String(parsed.description ?? "").trim(),
+    keywords: Array.isArray(parsed.keywords)
+      ? parsed.keywords.map((k) => String(k).trim()).filter(Boolean).slice(0, 6)
+      : [],
+  };
+}

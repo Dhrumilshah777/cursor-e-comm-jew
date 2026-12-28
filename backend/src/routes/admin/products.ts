@@ -10,7 +10,10 @@ import {
   permanentlyDeleteAdminProduct,
   updateAdminProduct,
 } from "../../services/adminProducts.js";
-import { generateProductDescriptionFromImage } from "../../lib/aiDescription.js";
+import {
+  analyzeProductImage,
+  generateProductDescriptionFromImage,
+} from "../../lib/aiDescription.js";
 
 export const adminProductsRouter = Router();
 
@@ -38,6 +41,25 @@ adminProductsRouter.get("/:id", async (req, res) => {
   } catch (error) {
     console.error(`GET /api/admin/products/${req.params.id} failed:`, error);
     res.status(500).json({ error: "Failed to load product" });
+  }
+});
+
+adminProductsRouter.post("/analyze-image", async (req, res) => {
+  const imageUrl =
+    typeof req.body?.imageUrl === "string" ? req.body.imageUrl.trim() : "";
+  if (!imageUrl) {
+    res.status(400).json({ error: "imageUrl is required" });
+    return;
+  }
+
+  try {
+    const analysis = await analyzeProductImage(imageUrl);
+    res.json(analysis);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to analyze image";
+    console.error("POST /api/admin/products/analyze-image failed:", error);
+    res.status(400).json({ error: message });
   }
 });
 
