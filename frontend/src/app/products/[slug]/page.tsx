@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: PageProps) {
                 }}
               />
             </div>
-            <h1 className="mt-3 text-2xl font-light uppercase tracking-[0.12em] text-zinc-950 sm:text-3xl lg:mt-2">
+            <h1 className="mt-3 text-xl font-light uppercase tracking-[0.12em] text-zinc-950 sm:text-2xl lg:mt-2">
               {product.name}
             </h1>
             <p className="mt-4 text-lg font-normal text-zinc-700">
