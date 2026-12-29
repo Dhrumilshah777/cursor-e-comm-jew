@@ -47,8 +47,11 @@ function ProductCard({ product }: { product: CollectionProduct }) {
           }}
         />
       </div>
-      <div className="space-y-1 text-left">
-        <p className="text-xs font-normal uppercase tracking-[0.14em] text-zinc-900 sm:text-[13px]">
+      <div className="min-w-0 space-y-1 text-left">
+        <p
+          title={product.name}
+          className="truncate text-xs font-normal uppercase tracking-[0.14em] text-zinc-900 sm:text-[13px]"
+        >
           {product.name}
         </p>
         <p className="text-[11px] font-light tracking-[0.08em] text-zinc-500 sm:text-xs">
