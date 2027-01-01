@@ -40,6 +40,7 @@ function parseGallery(value: unknown): string[] {
 export default function AdminProductsTable() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -225,6 +226,18 @@ export default function AdminProductsTable() {
     }
   };
 
+  const filteredProducts = searchQuery.trim()
+    ? products.filter((p) => {
+        const q = searchQuery.trim().toLowerCase();
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.slug.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      })
+    : products;
+
   if (loading) return <p className="text-sm font-light text-zinc-500">Loading products…</p>;
   if (error) return <p className="text-sm font-light text-red-700">{error}</p>;
 
@@ -232,7 +245,14 @@ export default function AdminProductsTable() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm font-light text-zinc-600">{products.length} products</p>
+          <p className="text-sm font-light text-zinc-600">{filteredProducts.length} products</p>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name or SKU…"
+            className="w-52 border border-zinc-300 bg-white px-3 py-2 text-base font-light text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+          />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -361,7 +381,7 @@ export default function AdminProductsTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
-            {products.map((product) => {
+            {filteredProducts.map((product) => {
               const stockColor =
                 product.stockCount <= 0
                   ? "text-red-700"
