@@ -375,7 +375,18 @@ export default function AdminProductsTable() {
                     : `${product.stockCount}`;
               return (
               <tr key={product.id}>
-                <td className="px-5 py-4 text-zinc-900">{product.name}</td>
+                <td className="px-5 py-4 text-zinc-900">
+                  <div className="flex items-center gap-3">
+                    {product.image ? (
+                      <img
+                        src={product.image}
+                        alt={product.alt || product.name}
+                        className="h-11 w-11 shrink-0 border border-zinc-200 bg-[#F9F2F3] object-cover"
+                      />
+                    ) : null}
+                    <span>{product.name}</span>
+                  </div>
+                </td>
                 <td className="px-5 py-4 text-zinc-600">{product.sku}</td>
                 <td className="px-5 py-4 capitalize text-zinc-700">{product.category}</td>
                 <td className="px-5 py-4 text-zinc-600">{product.weight}</td>
