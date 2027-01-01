@@ -1,3 +1,5 @@
+import { prisma } from "./prisma.js";
+
 type GenerateDescriptionInput = {
   imageUrl: string;
   name: string;
@@ -173,9 +175,72 @@ function normalizeCategory(raw: unknown): string {
   return "earrings";
 }
 
+function slugifyText(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+async function ensureUniqueNameAndSlug(
+  rawName: string,
+  excludeNames: string[] = [],
+): Promise<{ name: string; slug: string }> {
+  const existing = await prisma.product.findMany({
+    select: { name: true, slug: true },
+  });
+
+  const usedNames = new Set(
+    [...existing.map((p) => p.name), ...excludeNames].map((n) =>
+      n.trim().toLowerCase(),
+    ),
+  );
+  const usedSlugs = new Set(
+    [
+      ...existing.map((p) => p.slug),
+      ...excludeNames.map((n) => slugifyText(n)),
+    ].map((s) => s.trim().toLowerCase()),
+  );
+
+  const baseName = rawName.trim() || "Fine Gold Jewelry";
+  const baseSlug = slugifyText(baseName) || "fine-gold-jewelry";
+
+  if (!usedNames.has(baseName.toLowerCase()) && !usedSlugs.has(baseSlug)) {
+    return { name: baseName, slug: baseSlug };
+  }
+
+  const prefixes = ["Signature", "Classic", "Luxe", "Heritage", "Artisan", "Aura"];
+  for (const prefix of prefixes) {
+    const candidateName = `${prefix} ${baseName}`;
+    const candidateSlug = slugifyText(candidateName);
+    if (
+      !usedNames.has(candidateName.toLowerCase()) &&
+      !usedSlugs.has(candidateSlug)
+    ) {
+      return { name: candidateName, slug: candidateSlug };
+    }
+  }
+
+  for (let i = 2; i < 1000; i++) {
+    const candidateName = `${baseName} ${i}`;
+    const candidateSlug = `${baseSlug}-${i}`;
+    if (
+      !usedNames.has(candidateName.toLowerCase()) &&
+      !usedSlugs.has(candidateSlug)
+    ) {
+      return { name: candidateName, slug: candidateSlug };
+    }
+  }
+
+  const suffix = Date.now().toString().slice(-4);
+  return { name: `${baseName} ${suffix}`, slug: `${baseSlug}-${suffix}` };
+}
+
 export async function analyzeProductImage(
   imageUrl: string,
-): Promise<AnalyzedImageDraft> {
+  options?: { excludeNames?: string[] },
+): Promise<AnalyzedImageDraft & { slug: string }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured on the backend.");
@@ -197,16 +262,31 @@ export async function analyzeProductImage(
   const arrayBuffer = await imgResponse.arrayBuffer();
   const base64Data = Buffer.from(arrayBuffer).toString("base64");
 
+  const existingProducts = await prisma.product.findMany({
+    select: { name: true },
+    take: 60,
+    orderBy: { createdAt: "desc" },
+  });
+  const avoidNames = [
+    ...existingProducts.map((p) => p.name),
+    ...(options?.excludeNames ?? []),
+  ].slice(0, 60);
+
   const prompt = [
     "Analyze this jewelry product photo for Amit Ornaments and return JSON only.",
     "Fields required:",
-    '- "name": short, elegant product title (3 to 6 words).',
+    '- "name": short, unique, elegant product title (3 to 6 words).',
     '- "category": pick the best match from ONLY: "mens-rings", "womens-rings", "earrings", "single-stone-earrings", "necklaces", "bracelets", "pendants", "pendant-sets", "mangalsutra", "mens", "womens", "kids".',
     '- "metal": analyze the visible metal color carefully and pick ONLY one of: "YELLOW_GOLD" (warm yellow gold), "ROSE_GOLD" (pinkish/coppery rose gold), or "WHITE_GOLD" (silver/white gold/platinum tone).',
     '- "alt": concise image alt text (6 to 12 words).',
     '- "description": unique 2 to 3 sentence luxury e-commerce description (40 to 65 words) describing visible design details, finish, and metal color.',
     '- "keywords": array of 4 to 6 short design keywords.',
-  ].join("\n");
+    avoidNames.length > 0
+      ? `Do NOT reuse any of these existing product names: ${avoidNames.join(", ")}.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const aiResponse = await fetch(geminiUrl, {
@@ -228,7 +308,7 @@ export async function analyzeProductImage(
         },
       ],
       generationConfig: {
-        temperature: 0.5,
+        temperature: 0.75,
         maxOutputTokens: 500,
         responseMimeType: "application/json",
       },
@@ -261,11 +341,17 @@ export async function analyzeProductImage(
     .trim();
   const parsed = JSON.parse(cleaned) as Record<string, unknown>;
 
+  const unique = await ensureUniqueNameAndSlug(
+    String(parsed.name ?? "Fine Gold Jewelry"),
+    options?.excludeNames ?? [],
+  );
+
   return {
-    name: String(parsed.name ?? "Fine Gold Jewelry").trim(),
+    name: unique.name,
+    slug: unique.slug,
     category: normalizeCategory(parsed.category),
     metal: normalizeMetal(parsed.metal),
-    alt: String(parsed.alt ?? parsed.name ?? "Fine gold jewelry").trim(),
+    alt: String(parsed.alt ?? unique.name).trim(),
     description: String(parsed.description ?? "").trim(),
     keywords: Array.isArray(parsed.keywords)
       ? parsed.keywords.map((k) => String(k).trim()).filter(Boolean).slice(0, 6)

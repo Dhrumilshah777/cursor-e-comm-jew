@@ -76,6 +76,7 @@ export type AdminDashboard = {
     totalCustomers: number;
     revenueToday: string;
     revenueTodayPaise: number;
+    labourPercent?: string;
   };
   recentOrders: {
     id: string;
@@ -570,6 +571,7 @@ export async function generateAdminProductDescription(payload: {
 
 export type AnalyzedImageDraft = {
   name: string;
+  slug: string;
   category: string;
   metal: "YELLOW_GOLD" | "ROSE_GOLD" | "WHITE_GOLD";
   alt: string;
@@ -577,11 +579,28 @@ export type AnalyzedImageDraft = {
   keywords: string[];
 };
 
-export async function analyzeAdminProductImage(imageUrl: string) {
+export async function analyzeAdminProductImage(
+  imageUrl: string,
+  excludeNames: string[] = [],
+) {
   return adminFetch<AnalyzedImageDraft>("/api/admin/products/analyze-image", {
     method: "POST",
-    body: JSON.stringify({ imageUrl }),
+    body: JSON.stringify({ imageUrl, excludeNames }),
   });
+}
+
+export async function checkAdminProductAvailability(params: {
+  name?: string;
+  slug?: string;
+  excludeId?: string;
+}) {
+  const qs = new URLSearchParams();
+  if (params.name?.trim()) qs.set("name", params.name.trim());
+  if (params.slug?.trim()) qs.set("slug", params.slug.trim());
+  if (params.excludeId) qs.set("excludeId", params.excludeId);
+  return adminFetch<{ nameTaken: boolean; slugTaken: boolean }>(
+    `/api/admin/products/check-availability?${qs.toString()}`,
+  );
 }
 
 export type HomepageSectionCode =

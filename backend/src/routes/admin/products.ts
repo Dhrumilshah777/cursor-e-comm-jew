@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
+import { prisma } from "../../lib/prisma.js";
 import {
   bulkImportAdminProducts,
   createAdminProduct,
@@ -30,6 +31,44 @@ adminProductsRouter.get("/", async (req, res) => {
   }
 });
 
+adminProductsRouter.get("/check-availability", async (req, res) => {
+  const name = typeof req.query.name === "string" ? req.query.name.trim() : "";
+  const slug = typeof req.query.slug === "string" ? req.query.slug.trim() : "";
+  const excludeId =
+    typeof req.query.excludeId === "string" ? req.query.excludeId.trim() : "";
+
+  try {
+    const [nameMatch, slugMatch] = await Promise.all([
+      name
+        ? prisma.product.findFirst({
+            where: {
+              name: { equals: name, mode: "insensitive" },
+              ...(excludeId ? { id: { not: excludeId } } : {}),
+            },
+            select: { id: true },
+          })
+        : null,
+      slug
+        ? prisma.product.findFirst({
+            where: {
+              slug: slug.toLowerCase(),
+              ...(excludeId ? { id: { not: excludeId } } : {}),
+            },
+            select: { id: true },
+          })
+        : null,
+    ]);
+
+    res.json({
+      nameTaken: Boolean(nameMatch),
+      slugTaken: Boolean(slugMatch),
+    });
+  } catch (error) {
+    console.error("GET /api/admin/products/check-availability failed:", error);
+    res.status(500).json({ error: "Failed to check availability" });
+  }
+});
+
 adminProductsRouter.get("/:id", async (req, res) => {
   try {
     const product = await getAdminProductById(req.params.id);
@@ -47,13 +86,16 @@ adminProductsRouter.get("/:id", async (req, res) => {
 adminProductsRouter.post("/analyze-image", async (req, res) => {
   const imageUrl =
     typeof req.body?.imageUrl === "string" ? req.body.imageUrl.trim() : "";
+  const excludeNames = Array.isArray(req.body?.excludeNames)
+    ? req.body.excludeNames.map((n: unknown) => String(n))
+    : [];
   if (!imageUrl) {
     res.status(400).json({ error: "imageUrl is required" });
     return;
   }
 
   try {
-    const analysis = await analyzeProductImage(imageUrl);
+    const analysis = await analyzeProductImage(imageUrl, { excludeNames });
     res.json(analysis);
   } catch (error) {
     const message =

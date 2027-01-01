@@ -38,6 +38,7 @@ export default function AdminDashboard() {
     },
     { label: "Customers", value: String(dashboard.counts.totalCustomers) },
     { label: "Revenue today", value: dashboard.counts.revenueToday },
+    { label: "Labour %", value: dashboard.counts.labourPercent ?? "7%" },
   ];
 
   return (

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { IoRefreshOutline } from "react-icons/io5";
 import { adminCategorySlugs, collectionSlugs, collections } from "@/data/collections";
 import {
   calculatePriceBreakup,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/pricing";
 import {
   analyzeAdminProductImage,
+  checkAdminProductAvailability,
   createAdminProduct,
   fetchAdminGoldRates,
   fetchAdminProductById,
@@ -144,6 +146,12 @@ export default function AdminProductForm({
   const [saving, setSaving] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
   const [analyzingImage, setAnalyzingImage] = useState(false);
+  const [changingNameSlug, setChangingNameSlug] = useState(false);
+  const [availability, setAvailability] = useState<{
+    nameTaken: boolean;
+    slugTaken: boolean;
+  }>({ nameTaken: false, slugTaken: false });
+  const excludedNamesRef = useRef<string[]>([]);
   const [aiKeywords, setAiKeywords] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [goldRates, setGoldRates] = useState<AdminGoldRates | null>(null);
@@ -267,17 +275,39 @@ export default function AdminProductForm({
     }
   };
 
+  useEffect(() => {
+    const name = form.name.trim();
+    const slug = form.slug.trim();
+    if (!name && !slug) {
+      setAvailability({ nameTaken: false, slugTaken: false });
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      checkAdminProductAvailability({
+        name: name || undefined,
+        slug: slug || undefined,
+        excludeId: mode === "edit" ? productId : undefined,
+      })
+        .then(setAvailability)
+        .catch(() => {});
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [form.name, form.slug, mode, productId]);
+
   const handleAnalyzeImage = async () => {
     const url = form.image.trim();
     if (!url) return;
     setError(null);
     setAnalyzingImage(true);
     try {
-      const draft = await analyzeAdminProductImage(url);
+      const draft = await analyzeAdminProductImage(url, excludedNamesRef.current);
+      if (draft.name) {
+        excludedNamesRef.current = [...excludedNamesRef.current, draft.name];
+      }
       setForm((prev) => ({
         ...prev,
         name: draft.name || prev.name,
-        slug: draft.name ? slugify(draft.name) : prev.slug,
+        slug: draft.slug || (draft.name ? slugify(draft.name) : prev.slug),
         category: draft.category || prev.category,
         metal: draft.metal || prev.metal,
         alt: draft.alt || prev.alt,
@@ -290,6 +320,36 @@ export default function AdminProductForm({
       );
     } finally {
       setAnalyzingImage(false);
+    }
+  };
+
+  const handleChangeNameAndSlug = async () => {
+    const url = form.image.trim();
+    if (!url) {
+      setError("Enter Main image URL first to generate a new name & slug.");
+      return;
+    }
+    setError(null);
+    setChangingNameSlug(true);
+    if (form.name.trim() && !excludedNamesRef.current.includes(form.name.trim())) {
+      excludedNamesRef.current = [...excludedNamesRef.current, form.name.trim()];
+    }
+    try {
+      const draft = await analyzeAdminProductImage(url, excludedNamesRef.current);
+      if (draft.name) {
+        excludedNamesRef.current = [...excludedNamesRef.current, draft.name];
+      }
+      setForm((prev) => ({
+        ...prev,
+        name: draft.name || prev.name,
+        slug: draft.slug || (draft.name ? slugify(draft.name) : prev.slug),
+      }));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to change name & slug",
+      );
+    } finally {
+      setChangingNameSlug(false);
     }
   };
 
@@ -316,7 +376,25 @@ export default function AdminProductForm({
           Basics
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Product name">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-[10px] font-normal uppercase tracking-[0.18em] text-zinc-500">
+                Product name
+              </span>
+              <button
+                type="button"
+                disabled={changingNameSlug || !form.image.trim()}
+                onClick={handleChangeNameAndSlug}
+                title="Change Name & Slug using AI"
+                className="inline-flex cursor-pointer items-center gap-1 border border-zinc-300 px-2 py-0.5 text-[10px] font-light uppercase tracking-[0.14em] text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <IoRefreshOutline
+                  className={`text-xs ${changingNameSlug ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                {changingNameSlug ? "Changing…" : "Change Name & Slug"}
+              </button>
+            </div>
             <input
               className={inputClass}
               value={form.name}
@@ -328,7 +406,12 @@ export default function AdminProductForm({
               }}
               required
             />
-          </Field>
+            {availability.nameTaken ? (
+              <p className="text-[11px] font-light text-red-600">
+                This product name is already used.
+              </p>
+            ) : null}
+          </div>
           <Field label="URL slug" hint="Used in /products/your-slug">
             <input
               className={inputClass}
@@ -336,6 +419,11 @@ export default function AdminProductForm({
               onChange={(e) => update("slug", slugify(e.target.value))}
               required
             />
+            {availability.slugTaken ? (
+              <span className="mt-1 block text-[11px] font-light text-red-600">
+                This slug is already used in the database.
+              </span>
+            ) : null}
           </Field>
           {mode === "edit" ? (
             <Field label="SKU">

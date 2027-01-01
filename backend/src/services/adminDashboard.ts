@@ -15,6 +15,7 @@ export async function getAdminDashboard() {
     outOfStockProducts,
     totalCustomers,
     revenueTodayAgg,
+    labourAgg,
     recentOrders,
     recentReturns,
     lowStockRows,
@@ -29,6 +30,10 @@ export async function getAdminDashboard() {
     prisma.order.aggregate({
       where: { placedAt: { gte: startOfToday } },
       _sum: { totalPaise: true },
+    }),
+    prisma.product.aggregate({
+      where: { isActive: true, makingChargeKind: "PERCENTAGE" },
+      _avg: { makingChargeValue: true },
     }),
     prisma.order.findMany({
       take: 5,
@@ -68,6 +73,10 @@ export async function getAdminDashboard() {
   ]);
 
   const revenueTodayPaise = revenueTodayAgg._sum.totalPaise ?? 0;
+  const avgLabourRaw = labourAgg._avg.makingChargeValue
+    ? Number.parseFloat(labourAgg._avg.makingChargeValue.toString())
+    : 7;
+  const labourPercent = `${Number(avgLabourRaw.toFixed(2))}%`;
 
   return {
     counts: {
@@ -81,6 +90,7 @@ export async function getAdminDashboard() {
       totalCustomers,
       revenueToday: formatPaise(revenueTodayPaise),
       revenueTodayPaise,
+      labourPercent,
     },
     recentOrders: recentOrders.map((order) => ({
       id: order.id,

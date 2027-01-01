@@ -353,6 +353,7 @@ export default function AdminProductsTable() {
               <th className="px-5 py-3 font-normal">SKU</th>
               <th className="px-5 py-3 font-normal">Category</th>
               <th className="px-5 py-3 font-normal">Weight</th>
+              <th className="px-5 py-3 font-normal">Labour</th>
               <th className="px-5 py-3 font-normal">Price</th>
               <th className="px-5 py-3 font-normal">Stock</th>
               <th className="px-5 py-3 font-normal">Status</th>
@@ -390,6 +391,11 @@ export default function AdminProductsTable() {
                 <td className="px-5 py-4 text-zinc-600">{product.sku}</td>
                 <td className="px-5 py-4 capitalize text-zinc-700">{product.category}</td>
                 <td className="px-5 py-4 text-zinc-600">{product.weight}</td>
+                <td className="px-5 py-4 text-zinc-600">
+                  {product.makingChargeKind === "PERCENTAGE"
+                    ? `${product.makingChargeValue}%`
+                    : `₹${product.makingChargeValue}`}
+                </td>
                 <td className="px-5 py-4 text-zinc-900">{product.price}</td>
                 <td className={`px-5 py-4 font-medium ${stockColor}`}>{stockLabel}</td>
                 <td className="px-5 py-4">
