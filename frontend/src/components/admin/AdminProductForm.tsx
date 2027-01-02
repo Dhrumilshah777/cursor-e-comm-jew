@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { IoRefreshOutline } from "react-icons/io5";
-import { adminCategorySlugs, collectionSlugs, collections } from "@/data/collections";
+import {
+  adminCategorySlugs,
+  collectionSlugs,
+  collections,
+} from "@/data/collections";
 import {
   calculatePriceBreakup,
   formatINR,
@@ -14,6 +17,7 @@ import {
 } from "@/lib/pricing";
 import {
   analyzeAdminProductImage,
+  bulkImportAdminProducts,
   checkAdminProductAvailability,
   createAdminProduct,
   fetchAdminGoldRates,
@@ -23,6 +27,7 @@ import {
   type AdminGoldRates,
   type AdminProduct,
   type AdminProductPayload,
+  type BulkImportResult,
 } from "@/lib/adminApi";
 
 const METAL_OPTIONS = [
@@ -55,11 +60,16 @@ function slugify(value: string): string {
     .replace(/^-|-$/g, "");
 }
 
-function emptyForm(): AdminProductPayload {
+function emptyForm(presetCategory?: string | null): AdminProductPayload {
+  const validPreset =
+    presetCategory &&
+    collectionSlugs.includes(presetCategory as (typeof collectionSlugs)[number])
+      ? presetCategory
+      : "mens-rings";
   return {
     slug: "",
     name: "",
-    category: "mens-rings",
+    category: validPreset,
     image: "",
     alt: "",
     metal: "YELLOW_GOLD",
@@ -117,7 +127,9 @@ function Field({
         {label}
       </span>
       <div className="mt-1">{children}</div>
-      {hint ? <p className="mt-1 text-[10px] font-light text-zinc-500">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-1 text-[10px] font-light text-zinc-500">{hint}</p>
+      ) : null}
     </label>
   );
 }
@@ -125,60 +137,62 @@ function Field({
 const inputClass =
   "w-full border border-zinc-300 bg-white px-3 py-2.5 text-base font-light text-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-400";
 
-export default function AdminProductForm({
-  productId,
+type DraftEntry = {
+  key: string;
+  form: AdminProductPayload;
+  galleryText: string;
+};
+
+function createDraftEntry(presetCategory?: string | null): DraftEntry {
+  return {
+    key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    form: emptyForm(presetCategory),
+    galleryText: "",
+  };
+}
+
+function ProductDraftEditor({
+  entry,
+  index,
+  totalCount,
   mode,
+  productId,
+  goldRates,
+  onChangeForm,
+  onChangeGalleryText,
+  onRemove,
+  onError,
 }: {
-  productId?: string;
+  entry: DraftEntry;
+  index: number;
+  totalCount: number;
   mode: "create" | "edit";
+  productId?: string;
+  goldRates: AdminGoldRates | null;
+  onChangeForm: (updater: (prev: AdminProductPayload) => AdminProductPayload) => void;
+  onChangeGalleryText: (value: string) => void;
+  onRemove?: () => void;
+  onError: (msg: string | null) => void;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const presetCategory = searchParams.get("category");
-  const [form, setForm] = useState<AdminProductPayload>(() => ({
-    ...emptyForm(),
-    ...(presetCategory && collectionSlugs.includes(presetCategory as (typeof collectionSlugs)[number])
-      ? { category: presetCategory }
-      : {}),
-  }));
-  const [galleryText, setGalleryText] = useState("");
-  const [loading, setLoading] = useState(mode === "edit");
-  const [saving, setSaving] = useState(false);
+  const { form, galleryText } = entry;
   const [generatingAi, setGeneratingAi] = useState(false);
   const [analyzingImage, setAnalyzingImage] = useState(false);
   const [changingNameSlug, setChangingNameSlug] = useState(false);
+  const [aiKeywords, setAiKeywords] = useState<string[]>([]);
   const [availability, setAvailability] = useState<{
     nameTaken: boolean;
     slugTaken: boolean;
   }>({ nameTaken: false, slugTaken: false });
   const excludedNamesRef = useRef<string[]>([]);
-  const [aiKeywords, setAiKeywords] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [goldRates, setGoldRates] = useState<AdminGoldRates | null>(null);
 
-  useEffect(() => {
-    fetchAdminGoldRates()
-      .then(setGoldRates)
-      .catch(() => setGoldRates(null));
-  }, []);
+  const update = <K extends keyof AdminProductPayload>(
+    key: K,
+    value: AdminProductPayload[K],
+  ) => {
+    onChangeForm((prev) => ({ ...prev, [key]: value }));
+  };
 
-  useEffect(() => {
-    if (mode !== "edit" || !productId) return;
-    setLoading(true);
-    fetchAdminProductById(productId)
-      .then((product) => {
-        setForm(productToForm(product));
-        setGalleryText(
-          product.gallery.filter((url) => url !== product.image).join("\n"),
-        );
-      })
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : "Failed to load product"),
-      )
-      .finally(() => setLoading(false));
-  }, [mode, productId]);
-
-  const makingCharge: ProductMakingCharge = useMemo(
+  const makingCharge = useMemo<ProductMakingCharge>(
     () => ({
       type: form.makingChargeKind === "FIXED" ? "fixed" : "percentage",
       value: form.makingChargeValue,
@@ -204,76 +218,7 @@ export default function AdminProductForm({
     } catch {
       return "—";
     }
-  }, [form.weightGrams, form.purity, form.gstPercent, makingCharge, goldRates]);
-
-  const update = <K extends keyof AdminProductPayload>(
-    key: K,
-    value: AdminProductPayload[K],
-  ) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    setError(null);
-
-    const galleryExtra = galleryText
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-    const gallery = [form.image, ...galleryExtra.filter((url) => url !== form.image)];
-
-    const payload: AdminProductPayload = {
-      ...form,
-      slug: form.slug || slugify(form.name),
-      gallery,
-      ringSize: form.category === "rings" && form.ringSize ? form.ringSize : null,
-    };
-
-    try {
-      if (mode === "create") {
-        await createAdminProduct(payload);
-        router.push("/admin/products");
-        router.refresh();
-        return;
-      }
-      if (productId) {
-        await updateAdminProduct(productId, payload);
-        router.push("/admin/products");
-        router.refresh();
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save product");
-      setSaving(false);
-    }
-  };
-
-  const handleGenerateDescription = async () => {
-    if (!form.image.trim() || !form.name.trim()) {
-      setError("Enter Product name and Main image URL first to generate with AI.");
-      return;
-    }
-    setError(null);
-    setGeneratingAi(true);
-    try {
-      const result = await generateAdminProductDescription({
-        imageUrl: form.image.trim(),
-        name: form.name.trim(),
-        category: form.category,
-        metal: form.metal,
-        purity: purityLabelToGold(form.purity),
-        weightGrams: form.weightGrams,
-      });
-      update("description", result.description);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to generate description",
-      );
-    } finally {
-      setGeneratingAi(false);
-    }
-  };
+  }, [form.weightGrams, form.purity, form.gstPercent, form.fixedPriceRupees, makingCharge, goldRates]);
 
   useEffect(() => {
     const name = form.name.trim();
@@ -297,14 +242,14 @@ export default function AdminProductForm({
   const handleAnalyzeImage = async () => {
     const url = form.image.trim();
     if (!url) return;
-    setError(null);
+    onError(null);
     setAnalyzingImage(true);
     try {
       const draft = await analyzeAdminProductImage(url, excludedNamesRef.current);
       if (draft.name) {
         excludedNamesRef.current = [...excludedNamesRef.current, draft.name];
       }
-      setForm((prev) => ({
+      onChangeForm((prev) => ({
         ...prev,
         name: draft.name || prev.name,
         slug: draft.slug || (draft.name ? slugify(draft.name) : prev.slug),
@@ -315,7 +260,7 @@ export default function AdminProductForm({
       }));
       setAiKeywords(draft.keywords ?? []);
     } catch (err) {
-      setError(
+      onError(
         err instanceof Error ? err.message : "Failed to analyze image with AI",
       );
     } finally {
@@ -326,10 +271,10 @@ export default function AdminProductForm({
   const handleChangeNameAndSlug = async () => {
     const url = form.image.trim();
     if (!url) {
-      setError("Enter Main image URL first to generate a new name & slug.");
+      onError("Enter Main image URL first to generate a new name & slug.");
       return;
     }
-    setError(null);
+    onError(null);
     setChangingNameSlug(true);
     if (form.name.trim() && !excludedNamesRef.current.includes(form.name.trim())) {
       excludedNamesRef.current = [...excludedNamesRef.current, form.name.trim()];
@@ -339,13 +284,13 @@ export default function AdminProductForm({
       if (draft.name) {
         excludedNamesRef.current = [...excludedNamesRef.current, draft.name];
       }
-      setForm((prev) => ({
+      onChangeForm((prev) => ({
         ...prev,
         name: draft.name || prev.name,
         slug: draft.slug || (draft.name ? slugify(draft.name) : prev.slug),
       }));
     } catch (err) {
-      setError(
+      onError(
         err instanceof Error ? err.message : "Failed to change name & slug",
       );
     } finally {
@@ -353,19 +298,51 @@ export default function AdminProductForm({
     }
   };
 
-  if (loading) {
-    return <p className="text-sm font-light text-zinc-500">Loading product…</p>;
-  }
+  const handleGenerateDescription = async () => {
+    if (!form.image.trim() || !form.name.trim()) {
+      onError("Enter Product name and Main image URL first to generate with AI.");
+      return;
+    }
+    onError(null);
+    setGeneratingAi(true);
+    try {
+      const result = await generateAdminProductDescription({
+        imageUrl: form.image.trim(),
+        name: form.name.trim(),
+        category: form.category,
+        metal: form.metal,
+        purity: purityLabelToGold(form.purity),
+        weightGrams: form.weightGrams,
+      });
+      update("description", result.description);
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : "Failed to generate description",
+      );
+    } finally {
+      setGeneratingAi(false);
+    }
+  };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link
-          href="/admin/products"
-          className="text-[11px] font-light uppercase tracking-[0.16em] text-zinc-600 hover:text-zinc-900"
-        >
-          ← All products
-        </Link>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {totalCount > 1 ? (
+            <span className="border border-zinc-900 bg-zinc-900 px-2.5 py-1 text-[10px] font-normal uppercase tracking-[0.16em] text-white">
+              Product #{index + 1}
+            </span>
+          ) : null}
+          {onRemove ? (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="cursor-pointer text-[10px] uppercase tracking-[0.16em] text-red-700 hover:text-red-900"
+            >
+              Remove
+            </button>
+          ) : null}
+        </div>
         <p className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
           Live price preview: <span className="text-zinc-900">{pricePreview}</span>
         </p>
@@ -490,7 +467,7 @@ export default function AdminProductForm({
 
       <section className="border border-zinc-200 bg-white p-6 space-y-5">
         <h2 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
-          Media & copy
+          Media &amp; copy
         </h2>
         <div className="space-y-2.5">
           <Field label="Main image URL">
@@ -548,11 +525,14 @@ export default function AdminProductForm({
             required
           />
         </Field>
-        <Field label="Extra gallery URLs" hint="One URL per line (main image is always included)">
+        <Field
+          label="Extra gallery URLs"
+          hint="One URL per line (main image is always included)"
+        >
           <textarea
             className={`${inputClass} min-h-[100px]`}
             value={galleryText}
-            onChange={(e) => setGalleryText(e.target.value)}
+            onChange={(e) => onChangeGalleryText(e.target.value)}
           />
         </Field>
         <div className="space-y-1.5">
@@ -579,7 +559,7 @@ export default function AdminProductForm({
 
       <section className="border border-zinc-200 bg-white p-6 space-y-5">
         <h2 className="text-[11px] font-normal uppercase tracking-[0.2em] text-zinc-900">
-          Pricing & metal
+          Pricing &amp; metal
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Metal">
@@ -636,7 +616,9 @@ export default function AdminProductForm({
               min="0"
               className={inputClass}
               value={form.makingChargeValue}
-              onChange={(e) => update("makingChargeValue", Number(e.target.value))}
+              onChange={(e) =>
+                update("makingChargeValue", Number(e.target.value))
+              }
             />
           </Field>
           {form.category === "rings" ? (
@@ -668,7 +650,10 @@ export default function AdminProductForm({
               className={inputClass}
               value={form.stockCount}
               onChange={(e) =>
-                update("stockCount", Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                update(
+                  "stockCount",
+                  Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                )
               }
             />
           </Field>
@@ -692,16 +677,226 @@ export default function AdminProductForm({
           </Field>
         </div>
       </section>
+    </div>
+  );
+}
+
+export default function AdminProductForm({
+  productId,
+  mode,
+}: {
+  productId?: string;
+  mode: "create" | "edit";
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const presetCategory = searchParams.get("category");
+
+  const [drafts, setDrafts] = useState<DraftEntry[]>(() => [
+    createDraftEntry(presetCategory),
+  ]);
+  const [loading, setLoading] = useState(mode === "edit");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [bulkResult, setBulkResult] = useState<BulkImportResult | null>(null);
+  const [goldRates, setGoldRates] = useState<AdminGoldRates | null>(null);
+
+  useEffect(() => {
+    fetchAdminGoldRates()
+      .then(setGoldRates)
+      .catch(() => setGoldRates(null));
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "edit" || !productId) return;
+    setLoading(true);
+    fetchAdminProductById(productId)
+      .then((product) => {
+        setDrafts([
+          {
+            key: product.id,
+            form: productToForm(product),
+            galleryText: product.gallery
+              .filter((url) => url !== product.image)
+              .join("\n"),
+          },
+        ]);
+      })
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Failed to load product"),
+      )
+      .finally(() => setLoading(false));
+  }, [mode, productId]);
+
+  const buildPayload = (entry: DraftEntry): AdminProductPayload => {
+    const extraGallery = entry.galleryText
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const gallery = [
+      entry.form.image.trim(),
+      ...extraGallery.filter((u) => u !== entry.form.image.trim()),
+    ].filter(Boolean);
+
+    return {
+      ...entry.form,
+      slug: entry.form.slug || slugify(entry.form.name),
+      gallery,
+      ringSize: entry.form.ringSize?.trim() || null,
+    };
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setBulkResult(null);
+
+    try {
+      if (mode === "edit" && productId) {
+        await updateAdminProduct(productId, buildPayload(drafts[0]!));
+        router.push("/admin/products");
+        router.refresh();
+        return;
+      }
+
+      if (drafts.length === 1) {
+        await createAdminProduct(buildPayload(drafts[0]!));
+        router.push("/admin/products");
+        router.refresh();
+        return;
+      }
+
+      const result = await bulkImportAdminProducts(drafts.map(buildPayload));
+      if (result.failed === 0 && result.skipped === 0) {
+        router.push("/admin/products");
+        router.refresh();
+        return;
+      }
+      setBulkResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save product");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddAnother = () => {
+    setDrafts((prev) => [...prev, createDraftEntry(presetCategory)]);
+  };
+
+  if (loading) {
+    return <p className="text-sm font-light text-zinc-500">Loading product…</p>;
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <div>
+        <Link
+          href="/admin/products"
+          className="text-[10px] font-light uppercase tracking-[0.16em] text-zinc-500 hover:text-zinc-900"
+        >
+          ← All products
+        </Link>
+      </div>
+
+      <div className="space-y-12">
+        {drafts.map((entry, idx) => (
+          <div
+            key={entry.key}
+            className={
+              idx > 0 ? "border-t border-zinc-200 pt-8" : undefined
+            }
+          >
+            <ProductDraftEditor
+              entry={entry}
+              index={idx}
+              totalCount={drafts.length}
+              mode={mode}
+              productId={productId}
+              goldRates={goldRates}
+              onChangeForm={(updater) =>
+                setDrafts((prev) =>
+                  prev.map((item) =>
+                    item.key === entry.key
+                      ? { ...item, form: updater(item.form) }
+                      : item,
+                  ),
+                )
+              }
+              onChangeGalleryText={(value) =>
+                setDrafts((prev) =>
+                  prev.map((item) =>
+                    item.key === entry.key
+                      ? { ...item, galleryText: value }
+                      : item,
+                  ),
+                )
+              }
+              onRemove={
+                mode === "create" && drafts.length > 1
+                  ? () =>
+                      setDrafts((prev) =>
+                        prev.filter((item) => item.key !== entry.key),
+                      )
+                  : undefined
+              }
+              onError={setError}
+            />
+          </div>
+        ))}
+      </div>
 
       {error ? <p className="text-sm font-light text-red-700">{error}</p> : null}
 
+      {bulkResult ? (
+        <div className="border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-light text-zinc-800 space-y-2">
+          <p>
+            Saved <strong>{bulkResult.created}</strong> products,{" "}
+            <strong>{bulkResult.skipped}</strong> skipped (duplicate slug),{" "}
+            <strong>{bulkResult.failed}</strong> failed.
+          </p>
+          {bulkResult.skippedItems.length > 0 ? (
+            <ul className="list-disc pl-5 text-xs text-amber-800">
+              {bulkResult.skippedItems.map((item, i) => (
+                <li key={i}>
+                  {item.name}: {item.reason}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {bulkResult.errors.length > 0 ? (
+            <ul className="list-disc pl-5 text-xs text-red-700">
+              {bulkResult.errors.map((e, i) => (
+                <li key={i}>{e.message}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-3">
+        {mode === "create" ? (
+          <button
+            type="button"
+            onClick={handleAddAnother}
+            className="cursor-pointer border border-zinc-900 bg-white px-6 py-3 text-[10px] font-light uppercase tracking-[0.18em] text-zinc-900 hover:bg-zinc-50"
+          >
+            + Add another product
+          </button>
+        ) : null}
         <button
           type="submit"
           disabled={saving}
           className="cursor-pointer border border-zinc-900 bg-zinc-900 px-6 py-3 text-[10px] font-light uppercase tracking-[0.18em] text-white hover:bg-zinc-800 disabled:opacity-50"
         >
-          {saving ? "Saving…" : mode === "create" ? "Create product" : "Save changes"}
+          {saving
+            ? "Saving…"
+            : mode === "create"
+              ? drafts.length > 1
+                ? `Create all products (${drafts.length})`
+                : "Create product"
+              : "Save changes"}
         </button>
         <Link
           href="/admin/products"
