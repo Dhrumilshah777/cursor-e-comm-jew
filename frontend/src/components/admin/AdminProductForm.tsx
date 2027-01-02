@@ -479,28 +479,30 @@ function ProductDraftEditor({
               required
             />
           </Field>
-          {form.image.trim() ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-zinc-200 bg-zinc-50/70 px-3 py-2.5">
-              <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-zinc-200 bg-zinc-50/70 px-3 py-2.5">
+            <div className="flex items-center gap-3">
+              {form.image.trim() ? (
                 <img
                   src={form.image.trim()}
                   alt={form.alt || "Preview"}
                   className="h-12 w-12 border border-zinc-200 bg-[#F9F2F3] object-cover"
                 />
-                <p className="text-[11px] font-light text-zinc-600">
-                  Auto-fill Name, Category, Metal Color, Alt Text &amp; Description from this photo
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={analyzingImage}
-                onClick={handleAnalyzeImage}
-                className="cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2 text-[10px] font-light uppercase tracking-[0.16em] text-white transition hover:bg-zinc-800 disabled:opacity-50"
-              >
-                {analyzingImage ? "Analyzing…" : "Analyze Image with AI"}
-              </button>
+              ) : null}
+              <p className="text-[11px] font-light text-zinc-600">
+                {form.image.trim()
+                  ? "Auto-fill Name, Category, Metal Color, Alt Text & Description from this photo"
+                  : "Paste a URL in Main image URL above to analyze with AI"}
+              </p>
             </div>
-          ) : null}
+            <button
+              type="button"
+              disabled={analyzingImage || !form.image.trim()}
+              onClick={handleAnalyzeImage}
+              className="cursor-pointer border border-zinc-900 bg-zinc-900 px-4 py-2 text-[10px] font-light uppercase tracking-[0.16em] text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {analyzingImage ? "Analyzing…" : "Analyze Image with AI"}
+            </button>
+          </div>
           {aiKeywords.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[10px] uppercase tracking-[0.16em] text-zinc-500">
