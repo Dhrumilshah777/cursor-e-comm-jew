@@ -26,6 +26,8 @@ export type AdminProductInput = {
   metal: MetalType | string;
   purity: GoldPurity | string;
   weightGrams: string | number;
+  grossWeightGrams?: string | number | null;
+  stoneWeightGrams?: string | number | null;
   sku?: string;
   ringSize?: string | null;
   description: string;
@@ -52,7 +54,44 @@ function buildProductData(input: AdminProductInput, sku: string) {
     typeof input.purity === "string" && input.purity.startsWith("KT_")
       ? (input.purity as GoldPurity)
       : purityToDb(String(input.purity));
-  const weightGrams = Number(input.weightGrams).toFixed(2);
+  const grossWeightNum =
+    input.grossWeightGrams !== undefined &&
+    input.grossWeightGrams !== null &&
+    input.grossWeightGrams !== ""
+      ? Number(input.grossWeightGrams)
+      : null;
+  const stoneWeightNum =
+    input.stoneWeightGrams !== undefined &&
+    input.stoneWeightGrams !== null &&
+    input.stoneWeightGrams !== ""
+      ? Number(input.stoneWeightGrams)
+      : null;
+
+  const grossWeightGrams =
+    grossWeightNum !== null && !Number.isNaN(grossWeightNum) && grossWeightNum > 0
+      ? grossWeightNum.toFixed(2)
+      : null;
+  const stoneWeightGrams =
+    stoneWeightNum !== null && !Number.isNaN(stoneWeightNum) && stoneWeightNum >= 0
+      ? stoneWeightNum.toFixed(2)
+      : null;
+
+  const computedNet =
+    grossWeightNum !== null &&
+    !Number.isNaN(grossWeightNum) &&
+    grossWeightNum > 0 &&
+    stoneWeightNum !== null &&
+    !Number.isNaN(stoneWeightNum)
+      ? Math.max(0.01, grossWeightNum - stoneWeightNum)
+      : Number(input.weightGrams || 1);
+
+  const weightGrams = (
+    Number(input.weightGrams) > 0 && grossWeightGrams === null
+      ? Number(input.weightGrams)
+      : grossWeightGrams !== null && stoneWeightGrams !== null
+        ? computedNet
+        : Number(input.weightGrams || grossWeightNum || 1)
+  ).toFixed(2);
   const makingChargeKind = parseMakingChargeKind(input.makingChargeKind);
   const makingChargeValue = Number(input.makingChargeValue ?? 7);
   const gstPercent = input.gstPercent ?? 3;
@@ -101,6 +140,8 @@ function buildProductData(input: AdminProductInput, sku: string) {
     metal,
     purity,
     weightGrams,
+    grossWeightGrams,
+    stoneWeightGrams,
     sku,
     ringSize: input.ringSize?.trim() || null,
     description: input.description.trim(),
@@ -132,6 +173,14 @@ function toAdminProductDto(product: Product) {
     metalCode: product.metal,
     purityCode: product.purity,
     weightGrams: Number.parseFloat(product.weightGrams.toString()),
+    grossWeightGrams:
+      product.grossWeightGrams != null
+        ? Number.parseFloat(product.grossWeightGrams.toString())
+        : null,
+    stoneWeightGrams:
+      product.stoneWeightGrams != null
+        ? Number.parseFloat(product.stoneWeightGrams.toString())
+        : null,
     makingCharge: makingChargeFromDb(
       product.makingChargeKind,
       product.makingChargeValue,
@@ -202,6 +251,14 @@ export async function updateAdminProduct(id: string, data: Partial<AdminProductI
     metal: data.metal ?? existing.metal,
     purity: data.purity ?? existing.purity,
     weightGrams: data.weightGrams ?? existing.weightGrams.toString(),
+    grossWeightGrams:
+      data.grossWeightGrams !== undefined
+        ? data.grossWeightGrams
+        : existing.grossWeightGrams?.toString() ?? null,
+    stoneWeightGrams:
+      data.stoneWeightGrams !== undefined
+        ? data.stoneWeightGrams
+        : existing.stoneWeightGrams?.toString() ?? null,
     sku: data.sku ?? existing.sku,
     ringSize: data.ringSize !== undefined ? data.ringSize : existing.ringSize,
     description: data.description ?? existing.description,

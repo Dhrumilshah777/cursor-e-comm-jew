@@ -125,14 +125,38 @@ export default async function ProductPage({ params }: PageProps) {
 
             <dl
               className={`mt-6 grid gap-x-3 gap-y-4 sm:max-w-xl sm:gap-x-6 ${
-                product.category === "rings"
-                  ? "grid-cols-2 sm:grid-cols-4"
-                  : "grid-cols-3"
+                product.grossWeight || product.stoneWeight
+                  ? "grid-cols-2 sm:grid-cols-3"
+                  : product.category === "rings"
+                    ? "grid-cols-2 sm:grid-cols-4"
+                    : "grid-cols-3"
               }`}
             >
+              {product.grossWeight ? (
+                <div>
+                  <dt className="text-[10px] font-normal uppercase tracking-[0.2em] text-zinc-500">
+                    Gross Weight
+                  </dt>
+                  <dd className="mt-1 text-sm font-light text-zinc-900">
+                    {product.grossWeight}
+                  </dd>
+                </div>
+              ) : null}
+              {product.stoneWeight ? (
+                <div>
+                  <dt className="text-[10px] font-normal uppercase tracking-[0.2em] text-zinc-500">
+                    Stone Weight
+                  </dt>
+                  <dd className="mt-1 text-sm font-light text-zinc-900">
+                    {product.stoneWeight}
+                  </dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="text-[10px] font-normal uppercase tracking-[0.2em] text-zinc-500">
-                  Weight
+                  {product.grossWeight || product.stoneWeight
+                    ? "Net Weight"
+                    : "Weight"}
                 </dt>
                 <dd className="mt-1 text-sm font-light text-zinc-900">
                   {product.weight}

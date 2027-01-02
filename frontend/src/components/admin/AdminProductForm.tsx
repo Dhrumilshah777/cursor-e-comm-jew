@@ -75,6 +75,8 @@ function emptyForm(presetCategory?: string | null): AdminProductPayload {
     metal: "YELLOW_GOLD",
     purity: "KT_18",
     weightGrams: 0.5,
+    grossWeightGrams: null,
+    stoneWeightGrams: null,
     ringSize: "",
     description: "",
     gallery: [],
@@ -98,6 +100,8 @@ function productToForm(product: AdminProduct): AdminProductPayload {
     metal: product.metalCode,
     purity: product.purityCode,
     weightGrams: product.weightGrams,
+    grossWeightGrams: product.grossWeightGrams ?? null,
+    stoneWeightGrams: product.stoneWeightGrams ?? null,
     sku: product.sku,
     ringSize: product.ringSize ?? "",
     description: product.description,
@@ -590,7 +594,67 @@ function ProductDraftEditor({
               ))}
             </select>
           </Field>
-          <Field label="Weight (grams)" hint="e.g. 0.50 – 0.60">
+          <Field label="Gross weight (grams)" hint="Optional total weight">
+            <input
+              type="number"
+              step="0.001"
+              min="0"
+              className={inputClass}
+              value={form.grossWeightGrams ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                const gross = raw === "" ? null : Number(raw);
+                onChangeForm((prev) => {
+                  const stone = prev.stoneWeightGrams ?? 0;
+                  const nextNet =
+                    gross !== null && !Number.isNaN(gross) && gross > 0
+                      ? Number(Math.max(0.01, gross - stone).toFixed(3))
+                      : prev.weightGrams;
+                  return {
+                    ...prev,
+                    grossWeightGrams: gross,
+                    weightGrams: nextNet,
+                  };
+                });
+              }}
+              placeholder="e.g. 5.50"
+            />
+          </Field>
+          <Field label="Stone weight (grams)" hint="Auto-subtracts from Gross weight">
+            <input
+              type="number"
+              step="0.001"
+              min="0"
+              className={inputClass}
+              value={form.stoneWeightGrams ?? ""}
+              onChange={(e) => {
+                const raw = e.target.value;
+                const stone = raw === "" ? null : Number(raw);
+                onChangeForm((prev) => {
+                  const gross = prev.grossWeightGrams;
+                  const nextNet =
+                    gross !== null &&
+                    gross !== undefined &&
+                    !Number.isNaN(gross) &&
+                    gross > 0
+                      ? Number(
+                          Math.max(0.01, gross - (stone ?? 0)).toFixed(3),
+                        )
+                      : prev.weightGrams;
+                  return {
+                    ...prev,
+                    stoneWeightGrams: stone,
+                    weightGrams: nextNet,
+                  };
+                });
+              }}
+              placeholder="e.g. 0.80"
+            />
+          </Field>
+          <Field
+            label="Net weight (grams)"
+            hint="Gross weight − Stone weight (used for gold pricing)"
+          >
             <input
               type="number"
               step="0.001"

@@ -444,6 +444,8 @@ export type AdminProduct = {
   metalCode: string;
   purity: string;
   purityCode: string;
+  grossWeightGrams?: number | null;
+  stoneWeightGrams?: number | null;
   description: string;
   gallery: string[];
   ringSize?: string;
@@ -471,6 +473,8 @@ export type AdminProductPayload = {
   metal: string;
   purity: string;
   weightGrams: number;
+  grossWeightGrams?: number | null;
+  stoneWeightGrams?: number | null;
   sku?: string;
   ringSize?: string | null;
   description: string;

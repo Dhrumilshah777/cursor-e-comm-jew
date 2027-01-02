@@ -249,6 +249,8 @@ model Product {
   metal             MetalType
   purity            GoldPurity
   weightGrams       Decimal          @db.Decimal(8, 2)
+  grossWeightGrams  Decimal?         @db.Decimal(8, 2)
+  stoneWeightGrams  Decimal?         @db.Decimal(8, 2)
   sku               String           @unique
   ringSize          String?
   description       String           @db.Text

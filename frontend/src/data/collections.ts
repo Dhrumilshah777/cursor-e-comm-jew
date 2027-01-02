@@ -56,6 +56,8 @@ export type CollectionProduct = {
   sku: string;
   /** e.g. "4.20 g" */
   weight: string;
+  grossWeight?: string;
+  stoneWeight?: string;
   purity: GoldPurity;
   /** Primary image first, then angle / detail shots for thumbnails */
   gallery: string[];

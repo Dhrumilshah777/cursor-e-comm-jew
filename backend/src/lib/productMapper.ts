@@ -25,6 +25,8 @@ export type CollectionProductDto = {
   metal: string;
   sku: string;
   weight: string;
+  grossWeight?: string;
+  stoneWeight?: string;
   purity: string;
   gallery: string[];
   description: string;
@@ -67,6 +69,12 @@ export function mapProductToDto(product: Product): CollectionProductDto {
     metal: metalToDisplay(product.metal),
     sku: product.sku,
     weight: weightDisplay(product.weightGrams),
+    ...(product.grossWeightGrams != null
+      ? { grossWeight: weightDisplay(product.grossWeightGrams) }
+      : {}),
+    ...(product.stoneWeightGrams != null
+      ? { stoneWeight: weightDisplay(product.stoneWeightGrams) }
+      : {}),
     purity: purityToDisplay(product.purity).toLowerCase(),
     gallery: product.gallery.length > 0 ? product.gallery : [product.image],
     description: product.description,
